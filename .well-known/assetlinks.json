@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.vitnov4.twa",
+        "sha256_cert_fingerprints": ["2D:27:B0:E4:66:34:41:50:96:60:04:8B:07:D3:3F:92:B9:2D:61:BA:44:06:44:DF:BB:DE:E5:FE:4D:35:32:3D"]
+      }
+    }]
