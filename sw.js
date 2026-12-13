@@ -1,5 +1,5 @@
-const CACHE_NAME = 'fsz-cache-v1.0.0';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'fsz-cache-v1.0.1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
