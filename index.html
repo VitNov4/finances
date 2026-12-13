@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ea580c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>Финансы самого занятого</title>
+  <style>
+    :root {
+      --bg: #f2f4f7;
+      --surface: #ffffff;
+      --text: #181a1f;
+      --text-sec: #68707d;
+      --border: #e5e8ed;
+      --green: #16a34a;
+      --red: #dc2626;
+      --primary: #ea580c;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { background: var(--bg); color: var(--text); height: 100%; overflow-x: hidden; touch-action: manipulation; }
+
+    .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; padding-bottom: 108px; }
+
+    header { background: var(--surface); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; height: 62px; }
+    .icon-btn { background: var(--bg); border: 1px solid transparent; width: 42px; height: 42px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text); transition: 0.15s; flex-shrink: 0; }
+    .icon-btn:active { transform: scale(0.93); background: #e2e6ec; }
+    .mini-act { width: 38px; height: 38px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+
+    .header-center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .month-label { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; user-select: none; }
+    .account-select { border: 1.5px solid var(--border); background: var(--bg); padding: 11px 12px; border-radius: 14px; font-size: 14px; font-weight: 700; color: var(--text); outline: none; width: 100%; }
+
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 62px; z-index: 19; }
+    .tab-btn { padding: 13px 2px; border: none; background: none; font-size: 12px; font-weight: 700; color: var(--text-sec); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .tab-content { display: none; padding: 14px; flex-direction: column; gap: 14px; }
+    .tab-content.active { display: flex; }
+    .card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+
+    .chart-section { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; touch-action: pan-y; user-select: none; }
+    .chart-orbit-box { position: relative; width: 320px; height: 320px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+    .chart-wrapper { position: relative; width: 174px; height: 174px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .donut-chart { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#e5e8ed 0% 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+    .donut-hole { width: 118px; height: 118px; background: var(--surface); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; padding: 4px; }
+    .hole-income { color: var(--green); font-size: 14px; font-weight: 800; }
+    .hole-expense { color: var(--red); font-size: 14px; font-weight: 800; }
+
+    .orbit-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+      z-index: 3;
+      padding: 4px;
+    }
+    .orbit-badge:active { transform: translate(-50%, -50%) scale(0.9); }
+    .orbit-icon { display: flex; align-items: center; justify-content: center; line-height: 1; }
+    .orbit-pct { font-size: 11px; font-weight: 800; line-height: 1.1; margin-top: 2px; }
+    .orbit-sum { font-size: 10px; font-weight: 700; color: var(--text-sec); line-height: 1.1; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cat-cell { background: var(--bg); border: 2px solid transparent; border-radius: 16px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; cursor: pointer; transition: 0.15s; min-height: 82px; }
+    .cat-coin { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.12); flex-shrink: 0; }
+    .cat-cell-name { font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--text); }
+    .cat-cell.selected { background: #fff7ed; border-color: var(--primary); }
+    .cat-cell.selected .cat-coin { transform: scale(1.06); }
+
+    .amt-acc-row { display: flex; gap: 8px; align-items: stretch; }
+    .amt-acc-row input { flex: 1; font-size: 22px; font-weight: 800; }
+    .acc-trigger-btn { background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 0 14px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; color: var(--text); }
+    .acc-trigger-btn:active { background: #e2e6ec; }
+    .acc-picker-grid { display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+    .acc-picker-grid.open { display: grid; }
+    .acc-picto { background: var(--bg); border: 2px solid transparent; border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-align: center; }
+    .acc-picto-icon { display: flex; align-items: center; justify-content: center; height: 28px; color: var(--text); }
+    .acc-picto-label { font-size: 10px; font-weight: 700; color: var(--text-sec); }
+    .acc-picto.selected { background: #fff7ed; border-color: var(--primary); }
+
+    .cat-add-cell { border: 2px dashed #cbd5e1; background: transparent; color: var(--primary); }
+    .cat-add-cell:active { background: #fff7ed; }
+    @keyframes jiggle { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+    .cat-cell.reordering { animation: jiggle 0.28s infinite ease-in-out; border-color: #cbd5e1; background: #fff; }
+    .cat-reorder-bar { display: flex; justify-content: space-between; width: 100%; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); gap: 4px; }
+    .cat-reorder-bar button { flex: 1; background: var(--bg); border: none; border-radius: 8px; padding: 6px 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text); }
+
+    .icon-picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 170px; overflow-y: auto; padding: 6px; background: var(--bg); border-radius: 14px; }
+    .icon-pick-item { padding: 8px; display: flex; align-items: center; justify-content: center; border-radius: 10px; cursor: pointer; border: 2px solid transparent; color: var(--text); }
+    .icon-pick-item.selected { background: #fff7ed; border-color: var(--primary); color: var(--primary); }
+
+    .balance-pill-bar { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 2px 0; cursor: pointer; user-select: none; }
+    .balance-lines { display: flex; flex-direction: column; gap: 5px; width: 32px; opacity: 0.45; }
+    .balance-lines span { height: 2.5px; border-radius: 2px; background: currentColor; display: block; }
+    .balance-pill { flex: 1; max-width: 240px; padding: 13px 16px; border-radius: 16px; text-align: center; font-size: 16px; font-weight: 800; color: #fff; background: var(--green); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22); transition: 0.15s; }
+    .balance-pill.neg { background: var(--red); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22); }
+    .balance-pill:active { transform: scale(0.97); }
+
+    .balance-table { display: flex; flex-direction: column; gap: 10px; }
+    .balance-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; gap: 8px; }
+    .balance-row.total { border-top: 1px solid var(--border); padding-top: 10px; font-size: 16px; font-weight: 800; }
+    .val-green { color: var(--green); font-weight: 700; }
+    .val-red { color: var(--red); font-weight: 700; }
+
+    .switch-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 700; }
+
+    .cat-group { border-bottom: 1px solid var(--border); }
+    .cat-group:last-child { border-bottom: none; }
+    .cat-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 4px; cursor: pointer; }
+    .cat-header:active { opacity: 0.7; }
+    .cat-left { display: flex; align-items: center; gap: 10px; }
+    .cat-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .cat-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .cat-count { font-size: 12px; background: var(--bg); padding: 2px 8px; border-radius: 10px; color: var(--text-sec); font-weight: 700; }
+
+    .cat-items { display: none; flex-direction: column; gap: 8px; padding: 4px 2px 14px 2px; }
+    .cat-items.open { display: flex; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: var(--bg); padding: 10px 12px; border-radius: 14px; gap: 8px; }
+    .tx-meta { font-size: 11px; color: var(--text-sec); margin-top: 2px; }
+
+    .action-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .action-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--text); text-decoration: none; cursor: pointer; }
+    .action-tile:active { transform: scale(0.95); background: #e2e6ec; }
+    .action-tile.call { background: #ecfdf5; border-color: #a7f3d0; color: var(--green); }
+    .action-tile.danger { background: #fef2f2; border-color: #fecaca; color: var(--red); }
+
+    .fab-bar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; display: flex; justify-content: center; align-items: center; gap: 24px; pointer-events: none; z-index: 25; }
+    .fab-btn { pointer-events: auto; width: 72px; height: 72px; border-radius: 22px; background: var(--surface); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14); cursor: pointer; transition: 0.15s; }
+    .fab-minus { color: var(--red); border-color: #fca5a5; }
+    .fab-plus { color: var(--green); border-color: #86efac; }
+    .fab-btn:active { transform: scale(0.92); background: var(--bg); }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .summary-box { background: var(--surface); padding: 14px 12px; border-radius: 16px; box-shadow: var(--shadow); text-align: center; }
+    .summary-label { font-size: 12px; color: var(--text-sec); margin-bottom: 4px; font-weight: 600; }
+    .summary-num { font-size: 17px; font-weight: 800; }
+
+    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .list-row:last-child { border-bottom: none; }
+    .btn-sm { background: var(--primary); color: #fff; border: none; padding: 12px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-outline { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); padding: 10px 12px; border-radius: 14px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+    .sub-switch { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); padding: 4px; border-radius: 14px; box-shadow: var(--shadow); gap: 4px; }
+    .sub-switch button { border: none; background: none; padding: 10px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--text-sec); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .sub-switch button.active { background: var(--primary); color: #fff; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { background: var(--surface); width: 100%; max-width: 480px; border-radius: 22px 22px 0 0; padding: 20px 16px 28px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    #txModal .modal-sheet { height: 100dvh; max-height: 100dvh; border-radius: 0; justify-content: space-between; padding-bottom: 18px; }
+    .calc-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0; }
+    .calc-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; height: 54px; font-size: 22px; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: 0.1s; }
+    .calc-btn:active { background: #e2e8f0; transform: scale(0.95); }
+    .calc-btn.op { background: var(--bg); color: var(--primary); font-size: 22px; }
+    .calc-btn.back { background: var(--bg); color: var(--red); }
+
+    .modal-title { font-size: 18px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--text-sec); }
+    .form-control { padding: 12px 13px; border: 1.5px solid var(--border); border-radius: 14px; font-size: 15px; background: var(--bg); color: var(--text); outline: none; }
+
+    .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); padding: 4px; border-radius: 14px; gap: 4px; }
+    .mode-switch button { border: none; background: none; padding: 9px 4px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--text-sec); cursor: pointer; }
+    .mode-switch button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    #crmToFields .mode-switch button.active { background: #fff7ed; color: var(--primary); border: 1.5px solid var(--primary); }
+    #crmToFields.custom-date-on #crmToNextDate { border-color: var(--primary); background: #fff7ed; font-weight: 700; }
+    .empty-hint { text-align: center; color: var(--text-sec); font-size: 13px; padding: 24px 0; }
+
+    .vip-badge { display: inline-flex; align-items: center; gap: 3px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; padding: 2px 7px; border-radius: 7px; font-size: 10px; font-weight: 800; letter-spacing: 0.4px; }
+    .task-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .task-row:last-child { border-bottom: none; }
+    .task-check { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--primary); background: var(--surface); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: #fff; }
+    .task-check.done { background: var(--green); border-color: var(--green); }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <header>
+    <button class="icon-btn" onclick="openModal('menuModal')" aria-label="Меню">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+    <div class="header-center">
+      <span id="currentMonthLabel" class="month-label">Декабрь 2026</span>
+      <span id="activeAccHint" style="font-size:11px; color:var(--text-sec); font-weight:600; display:none;"></span>
+    </div>
+    <button class="icon-btn" onclick="openModal('scannerModal')" aria-label="Сканер чеков">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn" data-tab="crm" onclick="switchTab('crm', this)">Клиенты</button>
+    <button class="tab-btn" data-tab="tasks" onclick="switchTab('tasks', this)">Задачи</button>
+    <button class="tab-btn active" data-tab="cash" onclick="switchTab('cash', this)">Главная</button>
+    <button class="tab-btn" data-tab="clients" onclick="switchTab('clients', this)">Проекты</button>
+    <button class="tab-btn" data-tab="stock" onclick="switchTab('stock', this)">Склад</button>
+  </nav>
+  <!-- ВКЛАДКА 1: КЛИЕНТЫ (БЫВШАЯ CRM) -->
+  <section id="tab-crm" class="tab-content">
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="crmSearchInput" class="form-control" style="flex:1; background:var(--surface);" placeholder="Поиск: имя, адрес, телефон, котёл..." oninput="renderCrm()">
+      <button class="btn-sm" style="white-space:nowrap;" onclick="openCrmModal(null)">+ Клиент</button>
+    </div>
+    <div id="crmListContainer" class="card"></div>
+  </section>
+
+  <!-- ВКЛАДКА 2: ОПЕРАТИВНЫЕ ЗАДАЧИ -->
+  <section id="tab-tasks" class="tab-content">
+    <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newTaskText" class="form-control" style="flex:1;" placeholder="Новая задача (напр. Купить кран, позвонить Олегу)..." onkeydown="if(event.key==='Enter') addQuickTask()">
+        <button class="btn-sm" onclick="addQuickTask()">+</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <select id="newTaskClient" class="form-control" style="font-size:13px; padding:9px 10px;">
+          <option value="">— Без клиента —</option>
+        </select>
+        <input type="date" id="newTaskDate" class="form-control" style="font-size:13px; padding:9px 10px;">
+      </div>
+    </div>
+    <div id="tasksListContainer" class="card"></div>
+  </section>
+
+  <!-- ВКЛАДКА 3: ГЛАВНАЯ (ПУЛЬТ УПРАВЛЕНИЯ) -->
+  <section id="tab-cash" class="tab-content active">
+    <div id="chartSwipeArea" class="card chart-section">
+      <div class="chart-orbit-box">
+        <div class="chart-wrapper">
+          <div id="donutChart" class="donut-chart">
+            <div class="donut-hole">
+              <div id="holeIncome" class="hole-income">+0.00</div>
+              <div id="holeExpense" class="hole-expense">−0.00</div>
+            </div>
+          </div>
+        </div>
+        <div id="chartBadges"></div>
+      </div>
+      <div style="font-size:11px; color:var(--text-sec); margin-top:2px;">Смахните влево или вправо для смены месяца</div>
+    </div>
+
+    <div class="balance-pill-bar" onclick="openModal('balanceModal')">
+      <div id="balLinesLeft" class="balance-lines" style="color:var(--green)"><span></span><span></span><span></span></div>
+      <div id="balancePill" class="balance-pill">Баланс 0.00 BYN</div>
+      <div id="balLinesRight" class="balance-lines" style="color:var(--green)"><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 4: ПРОЕКТЫ -->
+  <section id="tab-clients" class="tab-content">
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-label">Нам должны (Дебиторы)</div>
+        <div id="clientsDebtTotal" class="summary-num val-green">0.00 BYN</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">Кредиторская задолженность</div>
+        <div id="clientsAdvTotal" class="summary-num val-red">0.00 BYN</div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+      <button class="btn-sm" style="padding:11px 6px;" onclick="openClientModal()">+ Работа</button>
+      <button class="btn-outline" style="padding:11px 6px;" onclick="openQuickLotModal()">+ Материалы</button>
+      <button class="btn-outline" onclick="openAdvanceModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <span>Аванс</span>
+      </button>
+    </div>
+    <div id="clientsListContainer" class="card"></div>
+  </section>
+
+  <!-- ВКЛАДКА 5: СКЛАД -->
+  <section id="tab-stock" class="tab-content">
+    <div class="sub-switch">
+      <button id="subStockRem" class="active" onclick="setStockSubTab('rem')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>Остатки на складе</span>
+      </button>
+      <button id="subStockLog" onclick="setStockSubTab('log')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+        <span>Журнал списаний</span>
+      </button>
+    </div>
+    <div id="stockRemView" style="display:flex; flex-direction:column; gap:12px;">
+      <button class="btn-sm" onclick="openStockAddModal()">+ Оприходовать на склад</button>
+      <div id="stockListContainer" class="card"></div>
+    </div>
+    <div id="stockLogView" style="display:none; flex-direction:column; gap:12px;">
+      <div id="stockLogContainer" class="card"></div>
+    </div>
+  </section>
+
+  <!-- КРУПНЫЕ КНОПКИ «−» И «+» ПО ЦЕНТРУ СНИЗУ -->
+  <div class="fab-bar">
+    <button class="fab-btn fab-minus" onclick="openTxModal('expense')" aria-label="Добавить расход">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button class="fab-btn fab-plus" onclick="openTxModal('income')" aria-label="Добавить доход">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+</div>
+<!-- МОДАЛКА: БАЛАНС И ОПЕРАЦИИ (КАК В MONEFY) -->
+<div id="balanceModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'balanceModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="balanceModalTitle">Баланс и операции</span>
+      <button class="icon-btn" onclick="closeModal('balanceModal')">✕</button>
+    </div>
+    <div class="balance-table" style="background:var(--bg); padding:12px 14px; border-radius:14px;">
+      <div class="balance-row">
+        <span>Перешло с прошлого периода</span>
+        <span id="balCarried">0.00 BYN</span>
+      </div>
+      <div class="balance-row">
+        <span>Изменение за месяц</span>
+        <span id="balDelta">0.00 BYN</span>
+      </div>
+      <div class="balance-row total">
+        <span>Итого на счетах</span>
+        <span id="balTotal">0.00 BYN</span>
+      </div>
+    </div>
+    <div id="txListContainer" style="display:flex; flex-direction:column;"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: КАРТОЧКА КЛИЕНТА (ВСПЛЫВАЮЩЕЕ ОКНО) -->
+<div id="crmDetailModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'crmDetailModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="crmDetailTitle">Карточка клиента</span>
+      <button class="icon-btn" onclick="closeModal('crmDetailModal')">✕</button>
+    </div>
+    <div id="crmDetailBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: КАРТОЧКА ПРОЕКТА (ВСПЛЫВАЮЩЕЕ ОКНО) -->
+<div id="projectDetailModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'projectDetailModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="projectDetailTitle">Объект / Проект</span>
+      <button class="icon-btn" onclick="closeModal('projectDetailModal')">✕</button>
+    </div>
+    <div id="projectDetailBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ОТЧЁТЫ И РЕЙТИНГ КЛИЕНТОВ (VIP) -->
+<div id="reportsModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'reportsModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>Отчёты и рейтинг</span>
+      <button class="icon-btn" onclick="closeModal('reportsModal')">✕</button>
+    </div>
+    <div class="mode-switch" style="grid-template-columns: repeat(4, 1fr);">
+      <button id="repBtnDay" onclick="setReportPeriod('day')">День</button>
+      <button id="repBtnMonth" class="active" onclick="setReportPeriod('month')">Месяц</button>
+      <button id="repBtnYear" onclick="setReportPeriod('year')">Год</button>
+      <button id="repBtnCustom" onclick="setReportPeriod('custom')">Период</button>
+    </div>
+    <div id="reportCustomDates" style="display:none; grid-template-columns:1fr 1fr; gap:8px;">
+      <div class="form-group">
+        <label>С даты</label>
+        <input type="date" id="repDateFrom" class="form-control" onchange="renderReports()">
+      </div>
+      <div class="form-group">
+        <label>По дату</label>
+        <input type="date" id="repDateTo" class="form-control" onchange="renderReports()">
+      </div>
+    </div>
+    <div id="reportsContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ВВОД ОПЕРАЦИИ -->
+<div id="txModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'txModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="txModalTitle">Новая операция</span>
+      <button class="icon-btn" onclick="closeModal('txModal')">✕</button>
+    </div>
+    <div class="mode-switch">
+      <button id="modeExpense" onclick="setTxMode('expense')">Расход</button>
+      <button id="modeIncome" onclick="setTxMode('income')">Доход</button>
+      <button id="modeTransfer" onclick="setTxMode('transfer')">Обмен / Перевод</button>
+    </div>
+    <div class="form-group">
+      <label>Дата</label>
+      <input type="date" id="txDate" class="form-control">
+    </div>
+    <div class="form-group">
+      <label>Сумма и счёт</label>
+      <input type="hidden" id="txAccount">
+      <div class="amt-acc-row">
+        <input type="text" readonly id="txAmount" class="form-control" placeholder="0.00">
+        <button type="button" id="accTriggerBtn" class="acc-trigger-btn" onclick="toggleAccPicker()">BYN</button>
+      </div>
+      <div id="accPickerGrid" class="acc-picker-grid"></div>
+    </div>
+    <div id="txAccToGroup" class="form-group" style="display:none;">
+      <label>На счёт (зачисление)</label>
+      <select id="txAccountTo" class="form-control"></select>
+    </div>
+    <div id="txAmountToGroup" class="form-group" style="display:none;">
+      <label>Сумма зачисления (если другая валюта)</label>
+      <input type="number" id="txAmountTo" class="form-control" step="0.01" placeholder="Авто по курсу 1:1">
+    </div>
+    <div id="txClientGroup" class="form-group" style="display:none;">
+      <label>Привязать к проекту (оплата долга / аванс)</label>
+      <select id="txClient" class="form-control"></select>
+    </div>
+    <div class="form-group">
+      <label>Заметка / Комментарий</label>
+      <input type="text" id="txNote" class="form-control" placeholder="Работы, покупки, курс...">
+    </div>
+
+    <div id="txCalcPad" class="calc-pad">
+      <button type="button" class="calc-btn" onclick="calcPress('1')">1</button>
+      <button type="button" class="calc-btn" onclick="calcPress('2')">2</button>
+      <button type="button" class="calc-btn" onclick="calcPress('3')">3</button>
+      <button type="button" class="calc-btn op" onclick="calcPress('+')">+</button>
+
+      <button type="button" class="calc-btn" onclick="calcPress('4')">4</button>
+      <button type="button" class="calc-btn" onclick="calcPress('5')">5</button>
+      <button type="button" class="calc-btn" onclick="calcPress('6')">6</button>
+      <button type="button" class="calc-btn op" onclick="calcPress('-')">−</button>
+
+      <button type="button" class="calc-btn" onclick="calcPress('7')">7</button>
+      <button type="button" class="calc-btn" onclick="calcPress('8')">8</button>
+      <button type="button" class="calc-btn" onclick="calcPress('9')">9</button>
+      <button type="button" class="calc-btn op" onclick="calcPress('*')">×</button>
+
+      <button type="button" class="calc-btn" onclick="calcPress('.')">.</button>
+      <button type="button" class="calc-btn" onclick="calcPress('0')">0</button>
+      <button type="button" class="calc-btn op" onclick="calcPress('=')">=</button>
+      <button type="button" class="calc-btn back" onclick="calcBackspace()">⌫</button>
+    </div>
+    <div id="txCatGroup" class="form-group">
+      <input type="hidden" id="txCategory">
+      <button type="button" id="toggleCatGridBtn" class="btn-sm" style="padding:15px; font-size:15px; letter-spacing:0.4px;" onclick="toggleTxCatGrid()">
+        ВЫБОР КАТЕГОРИИ
+      </button>
+      <div id="txCatDrawer" style="display:none; flex-direction:column; gap:8px; margin-top:6px;">
+        <div id="txCatDrawerHeader" style="font-size:12px; font-weight:700; color:var(--text-sec);"></div>
+        <div id="txCategoryGrid" class="cat-grid"></div>
+      </div>
+    </div>
+
+    <button id="txSaveDirectBtn" class="btn-sm" style="padding:15px; font-size:15px; display:none;" onclick="saveTransaction()">СОХРАНИТЬ</button>
+  </div>
+</div>
+<div id="quickLotModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'quickLotModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>Материалы по объекту (одной суммой)</span>
+      <button class="icon-btn" onclick="closeModal('quickLotModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Клиент / Проект</label>
+      <select id="qlClientSelect" class="form-control"></select>
+    </div>
+    <div class="form-group">
+      <label>Описание / Номер накладной</label>
+      <input type="text" id="qlDesc" class="form-control" placeholder="Напр. Сантехника по накладной №15">
+    </div>
+    <div class="form-group">
+      <label>Кто закупал материалы</label>
+      <select id="qlBuyer" class="form-control">
+        <option value="master">Закупал мастер (я)</option>
+        <option value="client">Закупал сам клиент</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Заплатил поставщику (закупка, BYN)</label>
+      <input type="number" id="qlBuy" class="form-control" step="0.01" placeholder="100.00">
+    </div>
+    <div class="form-group">
+      <label>Сумма для клиента (выход, BYN)</label>
+      <input type="number" id="qlSell" class="form-control" step="0.01" placeholder="150.00">
+    </div>
+    <div class="form-group">
+      <label>Счёт зачисления дельты (прибыли) в Кассу</label>
+      <select id="qlAccountSelect" class="form-control"></select>
+    </div>
+    <button class="btn-sm" style="padding:14px;" onclick="saveQuickLot()">Начислить клиенту и зафиксировать дельту</button>
+  </div>
+</div>
+
+<div id="scannerModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'scannerModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>Умный сканер чеков</span>
+      <button class="icon-btn" onclick="closeModal('scannerModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-sec);">Сфотографируйте чек или выберите из галереи. Gemini AI распознает позиции и распределит по вашим статьям затрат.</p>
+    <input type="file" id="receiptInput" accept="image/*" capture="environment" multiple class="form-control">
+    <div class="form-group">
+      <label>Счёт списания</label>
+      <select id="scanAccount" class="form-control"></select>
+    </div>
+    <button class="btn-sm" style="padding:14px;" onclick="processReceiptAI()">Распознать через Gemini</button>
+    <div id="scanResultBox" style="display:none; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<div id="clientModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'clientModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>Новый проект / Услуга</span>
+      <button class="icon-btn" onclick="closeModal('clientModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Выберите существующего или введите нового</label>
+      <input type="text" id="clientNameInput" list="clientsDatalist" class="form-control" placeholder="Имя клиента / Объект">
+      <datalist id="clientsDatalist"></datalist>
+    </div>
+    <div class="form-group">
+      <label>Начислить стоимость работ (BYN)</label>
+      <input type="number" id="clientWorkAmount" class="form-control" step="0.01" placeholder="0.00 (если только создать — 0)">
+    </div>
+    <div class="form-group">
+      <label>Описание работ</label>
+      <input type="text" id="clientWorkNote" class="form-control" placeholder="Монтаж, диагностика...">
+    </div>
+    <button class="btn-sm" style="padding:14px;" onclick="saveClientWork()">Сохранить</button>
+  </div>
+</div>
+
+<div id="catEditorModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'catEditorModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="catEditorTitle">Новая категория</span>
+      <button class="icon-btn" onclick="closeModal('catEditorModal')">✕</button>
+    </div>
+    <input type="hidden" id="editCatId">
+    <div class="form-group">
+      <label>Название статьи затрат</label>
+      <input type="text" id="editCatName" class="form-control" placeholder="Например: Топливо, Запчасти...">
+    </div>
+    <div class="form-group">
+      <label>Выберите пиктограмму</label>
+      <input type="hidden" id="editCatIcon" value="wrench">
+      <div id="catIconPreview" style="width:52px; height:52px; margin:0 auto 4px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--primary);"></div>
+      <div id="iconPickerGrid" class="icon-picker-grid"></div>
+    </div>
+    <div class="form-group">
+      <label>Цвет на диаграмме</label>
+      <input type="color" id="editCatColor" class="form-control" style="height:44px; padding:4px;" value="#1d7afc">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-sm" style="flex:1; padding:14px;" onclick="saveCategoryEditor()">Сохранить категорию</button>
+      <button id="deleteCatEditorBtn" class="btn-outline" style="color:var(--red); display:none;" onclick="deleteFromCategoryEditor()">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div id="editHistModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'editHistModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>Редактировать запись</span>
+      <button class="icon-btn" onclick="closeModal('editHistModal')">✕</button>
+    </div>
+    <input type="hidden" id="ehClientId">
+    <input type="hidden" id="ehHistId">
+    <div class="form-group">
+      <label>Описание / Наименование</label>
+      <input type="text" id="ehDesc" class="form-control">
+    </div>
+    <div class="form-group" id="ehBuyGroup" style="display:none;">
+      <label>Себестоимость / Закупка (BYN)</label>
+      <input type="number" id="ehBuy" class="form-control" step="0.01">
+    </div>
+    <div class="form-group">
+      <label id="ehAmountLabel">Сумма для клиента (BYN)</label>
+      <input type="number" id="ehAmount" class="form-control" step="0.01">
+    </div>
+    <button class="btn-sm" style="padding:14px;" onclick="saveEditedHistoryItem()">Сохранить изменения</button>
+  </div>
+</div>
+<div id="stockModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'stockModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="stockModalTitle">Склад</span>
+      <button class="icon-btn" onclick="closeModal('stockModal')">✕</button>
+    </div>
+    <div id="stockAddForm" style="display:none; flex-direction:column; gap:10px;">
+      <div class="form-group"><label>Наименование</label><input type="text" id="stName" class="form-control" placeholder="Труба, кабель, муфта..."></div>
+      <div class="form-group"><label>Ед. измерения</label><input type="text" id="stUnit" class="form-control" value="шт."></div>
+      <div class="form-group"><label>Количество</label><input type="number" id="stQty" class="form-control" step="0.01"></div>
+      <div class="form-group"><label>Цена закупки за ед. (вход, BYN)</label><input type="number" id="stBuyPrice" class="form-control" step="0.01"></div>
+      <div class="form-group"><label>Цена для клиента за ед. (выход, BYN)</label><input type="number" id="stSellPrice" class="form-control" step="0.01"></div>
+      <button class="btn-sm" style="padding:14px;" onclick="saveStockItem()">Добавить на склад</button>
+    </div>
+    <div id="stockWriteOffForm" style="display:none; flex-direction:column; gap:10px;">
+      <input type="hidden" id="woItemId">
+      <div id="woItemInfo" style="font-size:13px; font-weight:600; background:var(--bg); padding:10px; border-radius:10px;"></div>
+      <div class="form-group"><label>Клиент / Проект</label><select id="woClientSelect" class="form-control"></select></div>
+      <div class="form-group"><label>Количество к списанию</label><input type="number" id="woQty" class="form-control" step="0.01"></div>
+      <div class="form-group"><label>Счёт зачисления дельты (прибыли) в Кассу</label><select id="woAccountSelect" class="form-control"></select></div>
+      <button class="btn-sm" style="padding:14px;" onclick="confirmWriteOff()">Списать и начислить</button>
+    </div>
+  </div>
+</div>
+
+<div id="accountsModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'accountsModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="accModalTitle">Счета и карты</span>
+      <button class="icon-btn" onclick="closeModal('accountsModal')">✕</button>
+    </div>
+    <div id="accountsListView" style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn-sm" style="padding:14px;" onclick="openAccountEditor(null)">+ Добавить счёт / карту</button>
+      <div id="accountsManageList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+    <div id="accountEditorView" style="display:none; flex-direction:column; gap:12px;">
+      <input type="hidden" id="editAccId">
+      <input type="text" id="editAccName" class="form-control" style="text-align:center; font-size:18px; font-weight:800;" placeholder="Название (напр. Карта VISA)">
+      <div class="form-group">
+        <label>Валюта счёта</label>
+        <select id="editAccCurrency" class="form-control">
+          <option value="BYN">Belarusian Ruble (BYN)</option>
+          <option value="USD">US Dollar (USD)</option>
+          <option value="EUR">Euro (EUR)</option>
+          <option value="RUB">Russian Ruble (RUB)</option>
+          <option value="UAH">Ukrainian Hryvnia (UAH)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Начальный баланс счёта</label>
+        <input type="number" id="editAccInitBal" class="form-control" step="0.01" placeholder="0.00">
+      </div>
+      <label class="switch-row" style="cursor:pointer;">
+        <span>Добавить в общий баланс</span>
+        <input type="checkbox" id="editAccInTotal" checked style="width:20px; height:20px; accent-color:var(--green);">
+      </label>
+      <div class="form-group">
+        <label>Иконка счёта</label>
+        <input type="hidden" id="editAccIcon" value="card">
+        <div id="accIconPickerGrid" class="icon-picker-grid" style="grid-template-columns: repeat(4, 1fr);"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-outline" onclick="showAccountsList()">← Назад</button>
+        <button class="btn-sm" style="flex:1; padding:14px;" onclick="saveAccountEditor()">Сохранить счёт</button>
+        <button id="deleteAccBtn" class="btn-outline" style="color:var(--red); display:none;" onclick="deleteAccountEditor()">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="menuModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'menuModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>Меню и настройки</span>
+      <button class="icon-btn" onclick="closeModal('menuModal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label>Активный счёт на главном экране</label>
+      <select id="accountFilter" class="account-select" onchange="renderAll()"></select>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button class="btn-sm" style="padding:14px; justify-content:space-between;" onclick="closeModal('menuModal'); openReportsModal();">
+        <span style="display:flex; align-items:center; gap:7px;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Отчёты</span>
+        </span>
+        <span>→</span>
+      </button>
+
+      <button class="btn-outline" style="padding:14px; justify-content:space-between; background:var(--surface);" onclick="closeModal('menuModal'); openAccountsModal();">
+        <span style="display:flex; align-items:center; gap:7px;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+          <span>Счета</span>
+        </span>
+        <span>→</span>
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label>Активные разделы (вкладки)</label>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <label class="switch-row" style="padding:9px 12px; cursor:pointer; font-size:13px;">
+          <span>Клиенты</span>
+          <input type="checkbox" id="modTabCrm" checked style="width:18px; height:18px; accent-color:var(--primary);" onchange="toggleModuleTab('crm', this.checked)">
+        </label>
+        <label class="switch-row" style="padding:9px 12px; cursor:pointer; font-size:13px;">
+          <span>Задачи</span>
+          <input type="checkbox" id="modTabTasks" checked style="width:18px; height:18px; accent-color:var(--primary);" onchange="toggleModuleTab('tasks', this.checked)">
+        </label>
+        <label class="switch-row" style="padding:9px 12px; cursor:pointer; font-size:13px;">
+          <span>Проекты</span>
+          <input type="checkbox" id="modTabClients" checked style="width:18px; height:18px; accent-color:var(--primary);" onchange="toggleModuleTab('clients', this.checked)">
+        </label>
+        <label class="switch-row" style="padding:9px 12px; cursor:pointer; font-size:13px;">
+          <span>Склад</span>
+          <input type="checkbox" id="modTabStock" checked style="width:18px; height:18px; accent-color:var(--primary);" onchange="toggleModuleTab('stock', this.checked)">
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Gemini API Key (для сканера чеков)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="geminiKeyInput" class="form-control" style="flex:1;" placeholder="AIzaSy...">
+        <button class="btn-sm" onclick="saveApiKey()">Сохранить</button>
+      </div>
+    </div>
+
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+      <button class="btn-outline" onclick="exportBackup()">Скачать бэкап</button>
+      <label class="btn-outline" style="text-align:center; cursor:pointer;">
+        Загрузить бэкап
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </label>
+    </div>
+    <button class="btn-outline" style="color:var(--red); border-color:var(--red); margin-top:4px;" onclick="resetAllData()">Очистить все данные (Сброс)</button>
+
+    <div style="margin-top:8px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="appVersionLabel" style="font-size:12px; color:var(--text-sec); font-weight:700;">Версия: 1.0.0</span>
+      <button type="button" class="btn-outline" style="padding:8px 12px; font-size:12px;" onclick="checkAndUpdateApp()">Проверить и обновить</button>
+    </div>
+  </div>
+</div>
+<div id="crmModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'crmModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="crmModalTitle">Клиент в базу</span>
+      <button class="icon-btn" onclick="closeModal('crmModal')">✕</button>
+    </div>
+    <input type="hidden" id="crmEditId">
+    <div class="form-group">
+      <label>Имя / Адрес объекта</label>
+      <div style="display:flex; gap:8px; align-items:stretch;">
+        <input type="text" id="crmName" class="form-control" style="flex:1;" placeholder="Напр. Олег, пр. Независимости 45-12">
+        <button type="button" class="icon-btn" style="width:48px; height:auto; background:#fff7ed; border:1.5px solid #fed7aa; color:var(--primary);" title="Выбрать из телефонной книги" onclick="pickContactFromPhone()">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label>Телефон</label>
+        <button type="button" id="addPhoneMoreBtn" style="background:none; border:none; color:var(--primary); font-size:12px; font-weight:700; cursor:pointer;" onclick="addNextCrmPhone()">+ Добавить номер телефона</button>
+      </div>
+      <input type="tel" id="crmPhone" inputmode="tel" maxlength="17" class="form-control" placeholder="+375 00 000 00 00" oninput="formatByPhoneInput(this)">
+    </div>
+    <div class="form-group" id="crmPhone2Group" style="display:none;">
+      <label>Второй телефон</label>
+      <input type="tel" id="crmPhone2" inputmode="tel" maxlength="17" class="form-control" placeholder="+375 00 000 00 00" oninput="formatByPhoneInput(this)">
+    </div>
+    <div class="form-group" id="crmPhone3Group" style="display:none;">
+      <label>Третий телефон</label>
+      <input type="tel" id="crmPhone3" inputmode="tel" maxlength="17" class="form-control" placeholder="+375 00 000 00 00" oninput="formatByPhoneInput(this)">
+    </div>
+    <div class="form-group">
+      <label>Паспорт объекта (оборудование, код, детали)</label>
+      <input type="text" id="crmNote" class="form-control" placeholder="Котёл Bosch, вводной 32А, код 45К...">
+    </div>
+    <label class="switch-row" style="cursor:pointer;">
+      <span>Регулярное ТО (напоминание)</span>
+      <input type="checkbox" id="crmToEnabled" style="width:20px; height:20px; accent-color:var(--primary);" onchange="toggleCrmToFields()">
+    </label>
+    <div id="crmToFields" style="display:none; flex-direction:column; gap:8px; background:var(--bg); padding:12px; border-radius:14px;">
+      <label style="font-size:12px; font-weight:700; color:var(--text-sec);">Период ТО (нажмите — дата посчитается сама)</label>
+      <div class="mode-switch">
+        <button type="button" id="toBtn6" class="active" onclick="setCrmToPeriod(6)">6 мес.</button>
+        <button type="button" id="toBtn12" onclick="setCrmToPeriod(12)">1 год</button>
+        <button type="button" id="toBtnCustom" onclick="setCrmToCustom()">Дата</button>
+      </div>
+      <input type="hidden" id="crmToPeriod" value="6">
+      <div class="form-group">
+        <label>Дата следующего ТО</label>
+        <input type="date" id="crmToNextDate" class="form-control" style="background:var(--surface);" onchange="markCrmToCustom()">
+      </div>
+    </div>
+    <button class="btn-sm" style="padding:14px;" onclick="saveCrmClient()">Сохранить клиента</button>
+  </div>
+</div>
+
+<div id="advanceModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'advanceModal')">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>Аванс клиента</span>
+      <button class="icon-btn" onclick="closeModal('advanceModal')">✕</button>
+    </div>
+    <div class="mode-switch" style="grid-template-columns: 1fr 1fr;">
+      <button id="advModeTake" class="active" onclick="setAdvMode('take')">Принял аванс</button>
+      <button id="advModeReturn" onclick="setAdvMode('return')">Сдача</button>
+    </div>
+    <div class="form-group">
+      <label>Дата проводки</label>
+      <input type="date" id="advDate" class="form-control">
+    </div>
+    <div class="form-group">
+      <label>Клиент / Проект</label>
+      <select id="advClientSelect" class="form-control"></select>
+    </div>
+    <div class="form-group">
+      <label id="advAmountLabel">Сумма аванса (BYN)</label>
+      <input type="number" id="advAmount" class="form-control" step="0.01" placeholder="0.00">
+    </div>
+    <div class="form-group">
+      <label>Пометка</label>
+      <input type="text" id="advNote" class="form-control" placeholder="Предоплата или Возврат остатка">
+    </div>
+    <button id="advSaveBtn" class="btn-sm" style="padding:14px;" onclick="saveClientAdvance()">Записать</button>
+  </div>
+</div>
+
+<script>
+  const SVG_ICONS = {
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    hammer: '<path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    droplet: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    landmark: '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+    coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
+    car: '<path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+    fuel: '<line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
+    receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/>',
+    home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    phone: '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+    film: '<rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>',
+    shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+    paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+    briefcase: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    gift: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+    wallet: '<path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/>',
+    card: '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    register: '<rect x="2" y="10" width="20" height="11" rx="2"/><path d="M6 10V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5"/><line x1="6" y1="15" x2="18" y2="15"/>',
+    piggy: '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/>',
+    coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+    dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    euro: '<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>',
+    edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    call: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    hygiene: '<path d="M9 3h6"/><path d="M12 3v4"/><path d="M8 7h8l1 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l1-3z"/><path d="M12 12c1.2 1.4 2 2.4 2 3.4a2 2 0 1 1-4 0c0-1 .8-2 2-3.4z"/>',
+    tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+    send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'
+  };
+
+  const EMOJI_TO_SVG = {
+    '🛠️': 'wrench', '🔧': 'wrench', '🔨': 'hammer', '⚡': 'zap', '🔌': 'zap',
+    '💧': 'droplet', '🔥': 'flame', '📦': 'box', '🏛️': 'landmark', '🤝': 'users',
+    '🛒': 'cart', '🍔': 'coffee', '☕': 'coffee', '🚗': 'car', '⛽': 'fuel',
+    '🧾': 'receipt', '🏠': 'home', '📱': 'phone', '💊': 'heart', '🏥': 'heart',
+    '🎬': 'film', '👕': 'shirt', '🐾': 'paw', '💼': 'briefcase', '🎁': 'gift',
+    '🧴': 'hygiene', '🧼': 'hygiene', '📌': 'tag'
+  };
+
+  function iconSvg(name, size = 20, strokeWidth = 2) {
+    const key = SVG_ICONS[name] ? name : (EMOJI_TO_SVG[name] || 'tag');
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;">${SVG_ICONS[key]}</svg>`;
+  }
+
+  const I18N = {
+    ru: {
+      months: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+      monthsGen: ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
+      emptyPeriod: 'Нет операций за выбранный период'
+    }
+  };
+
+  const DEFAULT_DATA = {
+    schema_version: 2,
+    lang: 'ru',
+    apiKey: '',
+    accounts: [
+      { id: 'acc_cash', name: 'Наличные', currency: 'BYN', icon: 'wallet', initBalance: 0, inTotal: true },
+      { id: 'acc_card', name: 'Платёжная карта', currency: 'BYN', icon: 'card', initBalance: 0, inTotal: true }
+    ],
+    incomeCategories: [
+      { id: 'inc_labor', name: 'Оплата труда', icon: 'briefcase', color: '#22a06b' },
+      { id: 'inc_other', name: 'Прочие доходы', icon: 'gift', color: '#0c66e4' }
+    ],
+    expenseCategories: [
+      { id: 'exp_tools', name: 'Инструменты и расходники', icon: 'wrench', color: '#e34935' },
+      { id: 'exp_tax', name: 'Налоги', icon: 'landmark', color: '#8270db' },
+      { id: 'exp_partner', name: 'Комиссия партнёра', icon: 'users', color: '#d97008' },
+      { id: 'exp_food', name: 'Еда', icon: 'cart', color: '#1d7afc' },
+      { id: 'exp_car', name: 'Машина', icon: 'car', color: '#00a3bf' },
+      { id: 'exp_bills', name: 'Счета', icon: 'receipt', color: '#5e6c84' },
+      { id: 'exp_home', name: 'Жильё', icon: 'home', color: '#22a06b' },
+      { id: 'exp_comm', name: 'Связь', icon: 'phone', color: '#6554c0' },
+      { id: 'exp_health', name: 'Здоровье', icon: 'heart', color: '#ff5630' },
+      { id: 'exp_fun', name: 'Развлечения', icon: 'film', color: '#ffab00' },
+      { id: 'exp_clothes', name: 'Одежда', icon: 'shirt', color: '#36b37e' },
+      { id: 'exp_hygiene', name: 'Гигиена', icon: 'hygiene', color: '#06b6d4' },
+      { id: 'exp_pets', name: 'Питомцы', icon: 'paw', color: '#8777d9' }
+    ],
+    transactions: [],
+    clients: [],
+    crmClients: [],
+    tasks: [],
+    stock: [],
+    stockLogs: []
+  };
+
+  let db = JSON.parse(localStorage.getItem('fbp_db_v2')) || structuredClone(DEFAULT_DATA);
+  if (!db.stockLogs) db.stockLogs = [];
+  if (!db.crmClients) db.crmClients = [];
+  if (!db.tasks) db.tasks = [];
+  if (!db.enabledTabs) db.enabledTabs = { crm: true, tasks: true, clients: true, stock: true };
+  if (!db.expenseCategories.some(c => c.id === 'exp_hygiene' || c.name.toLowerCase() === 'гигиена')) {
+    db.expenseCategories.push({ id: 'exp_hygiene', name: 'Гигиена', icon: 'hygiene', color: '#06b6d4' });
+  }
+
+
+  db.accounts.forEach(a => {
+    if (a.initBalance === undefined) a.initBalance = 0;
+    if (a.inTotal === undefined) a.inTotal = (a.type !== 'piggy');
+    if (!a.icon) a.icon = a.id === 'acc_cash' ? 'wallet' : (a.id === 'acc_card' ? 'card' : 'coins');
+  });
+
+  let viewDate = new Date();
+  let currentTxMode = 'expense';
+  let currentReportPeriod = 'month';
+
+  function saveDB() {
+    localStorage.setItem('fbp_db_v2', JSON.stringify(db));
+  }
+
+  function fmt(num, cur = 'BYN') {
+    return Number(num || 0).toFixed(2) + ' ' + cur;
+  }
+
+  function fmtDayMonth(isoDate) {
+    if (!isoDate) return '';
+    const parts = isoDate.split('-');
+    if (parts.length !== 3) return isoDate;
+    const day = parseInt(parts[2], 10);
+    const monthIdx = parseInt(parts[1], 10) - 1;
+    return `${day} ${I18N[db.lang].monthsGen[monthIdx] || ''}`;
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById('tab-' + tabId);
+    if (target) target.classList.add('active');
+    const activeBtn = btn || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+    const fab = document.querySelector('.fab-bar');
+    if (fab) fab.style.display = (tabId === 'cash') ? 'flex' : 'none';
+  }
+
+  function changeMonth(delta) {
+    viewDate.setMonth(viewDate.getMonth() + delta);
+    renderAll();
+  }
+
+  // Жест свайпа для смены месяца (вправо -> предыдущий, влево -> следующий)
+  let swipeStartX = 0;
+  const swipeZone = document.getElementById('chartSwipeArea');
+  if (swipeZone) {
+    swipeZone.addEventListener('touchstart', e => {
+      swipeStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    swipeZone.addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - swipeStartX;
+      if (Math.abs(diff) > 48) {
+        changeMonth(diff > 0 ? -1 : 1);
+      }
+    }, { passive: true });
+  }
+  function setStockSubTab(sub) {
+    document.getElementById('subStockRem').classList.toggle('active', sub === 'rem');
+    document.getElementById('subStockLog').classList.toggle('active', sub === 'log');
+    document.getElementById('stockRemView').style.display = sub === 'rem' ? 'flex' : 'none';
+    document.getElementById('stockLogView').style.display = sub === 'log' ? 'flex' : 'none';
+  }
+
+  function openModal(id) {
+    if (id === 'menuModal') {
+      const keyInp = document.getElementById('geminiKeyInput');
+      if (keyInp) keyInp.value = db.apiKey || '';
+    }
+    if (id === 'scannerModal') {
+      populateAccountSelect('scanAccount', true);
+      const resBox = document.getElementById('scanResultBox');
+      if (resBox) resBox.style.display = 'none';
+    }
+    const modal = document.getElementById(id);
+    if (modal) modal.classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('open'); el.style.display = ''; }
+  }
+
+  function closeModalOnBg(e, id) {
+    if (e.target.id === id) closeModal(id);
+  }
+
+  function populateAccountSelect(elId, onlyInTotal = false) {
+    const sel = document.getElementById(elId);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '';
+    if (elId === 'accountFilter') {
+      sel.innerHTML += '<option value="all">Все операционные счета</option>';
+    }
+    db.accounts.forEach(acc => {
+      if (onlyInTotal && acc.inTotal === false) return;
+      sel.innerHTML += `<option value="${acc.id}">${acc.name} (${acc.currency})</option>`;
+    });
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  }
+
+  function getAccountCurrentBalance(accId, upToDate = null) {
+    const acc = db.accounts.find(a => a.id === accId);
+    if (!acc) return 0;
+    let bal = Number(acc.initBalance || 0);
+    db.transactions.forEach(tx => {
+      if (upToDate && new Date(tx.date) > upToDate) return;
+      if (tx.type === 'income' && tx.accountId === accId) bal += tx.amount;
+      if (tx.type === 'expense' && tx.accountId === accId) bal -= tx.amount;
+      if (tx.type === 'transfer') {
+        if (tx.accountId === accId) bal -= tx.amount;
+        if (tx.accountToId === accId) bal += (tx.amountTo ?? tx.amount);
+      }
+    });
+    return Number(bal.toFixed(2));
+  }
+
+  function renderCash() {
+    const y = viewDate.getFullYear(), m = viewDate.getMonth();
+    document.getElementById('currentMonthLabel').textContent = `${I18N[db.lang].months[m]} ${y}`;
+    const filterAcc = document.getElementById('accountFilter')?.value || 'all';
+    const hintEl = document.getElementById('activeAccHint');
+    if (hintEl) {
+      const activeA = filterAcc === 'all' ? null : db.accounts.find(a => a.id === filterAcc);
+      hintEl.textContent = activeA ? activeA.name : '';
+      hintEl.style.display = activeA ? 'block' : 'none';
+    }
+    const monthStart = new Date(y, m, 1), monthEnd = new Date(y, m + 1, 0, 23, 59, 59);
+    const targetAccs = filterAcc === 'all' ? db.accounts.filter(a => a.inTotal !== false) : db.accounts.filter(a => a.id === filterAcc);
+    const targetAccIds = targetAccs.map(a => a.id);
+    const displayCur = filterAcc === 'all' ? 'BYN' : (targetAccs[0]?.currency || 'BYN');
+
+    let carried = targetAccs.reduce((s, a) => s + Number(a.initBalance || 0), 0), incMonth = 0, expMonth = 0;
+    const expTotals = {}, incTotals = { inc_labor: { sum: 0, items: [] }, inc_other: { sum: 0, items: [] } };
+
+    db.transactions.forEach(tx => {
+      const d = new Date(tx.date);
+      if (d > monthEnd) return;
+      let delta = 0;
+      if (tx.type === 'income' && targetAccIds.includes(tx.accountId)) delta = tx.amount;
+      if (tx.type === 'expense' && targetAccIds.includes(tx.accountId)) delta = -tx.amount;
+      if (tx.type === 'transfer') {
+        if (targetAccIds.includes(tx.accountId)) delta -= tx.amount;
+        if (targetAccIds.includes(tx.accountToId)) delta += (tx.amountTo ?? tx.amount);
+      }
+      if (d < monthStart) { carried += delta; } else {
+        if (tx.type === 'income' && targetAccIds.includes(tx.accountId)) {
+          incMonth += tx.amount;
+          const key = tx.categoryId === 'inc_labor' ? 'inc_labor' : 'inc_other';
+          incTotals[key].sum += tx.amount; incTotals[key].items.push(tx);
+        }
+        if (tx.type === 'expense' && targetAccIds.includes(tx.accountId)) {
+          expMonth += tx.amount;
+          expTotals[tx.categoryId] = expTotals[tx.categoryId] || { sum: 0, items: [] };
+          expTotals[tx.categoryId].sum += tx.amount; expTotals[tx.categoryId].items.push(tx);
+        }
+      }
+    });
+
+    const netChange = incMonth - expMonth, totalAvail = carried + netChange;
+    document.getElementById('holeIncome').textContent = '+' + fmt(incMonth, displayCur);
+    document.getElementById('holeExpense').textContent = '−' + fmt(expMonth, displayCur);
+    document.getElementById('balCarried').textContent = fmt(carried, displayCur);
+    const deltaEl = document.getElementById('balDelta');
+    deltaEl.textContent = (netChange >= 0 ? '+' : '') + fmt(netChange, displayCur);
+    deltaEl.className = netChange >= 0 ? 'val-green' : 'val-red';
+    const totEl = document.getElementById('balTotal');
+    totEl.textContent = fmt(totalAvail, displayCur);
+    totEl.className = totalAvail >= 0 ? 'val-green' : 'val-red';
+
+    const pill = document.getElementById('balancePill'), lL = document.getElementById('balLinesLeft'), lR = document.getElementById('balLinesRight');
+    if (pill) {
+      pill.textContent = `Баланс ${fmt(totalAvail, displayCur)}`;
+      pill.classList.toggle('neg', totalAvail < 0);
+      const col = totalAvail < 0 ? 'var(--red)' : 'var(--green)';
+      if (lL) lL.style.color = col; if (lR) lR.style.color = col;
+    }
+
+    const expEntries = Object.entries(expTotals).filter(([_, v]) => v.sum > 0);
+    const badgesBox = document.getElementById('chartBadges');
+    if (expEntries.length === 0) {
+      document.getElementById('donutChart').style.background = 'conic-gradient(#e4e6eb 0% 100%)';
+      badgesBox.innerHTML = '';
+    } else {
+      let accPct = 0; const stops = [];
+      const items = expEntries.map(([catId, v]) => {
+        const cat = db.expenseCategories.find(c => c.id === catId) || { name: 'Другое', icon: 'tag', color: '#999' };
+        const pct = (v.sum / expMonth) * 100, start = accPct, midPct = start + pct / 2;
+        accPct += pct; stops.push(`${cat.color} ${start.toFixed(1)}% ${accPct.toFixed(1)}%`);
+        return { cat, sum: v.sum, deg: (midPct / 100) * 360 };
+      });
+      items.sort((a, b) => a.deg - b.deg);
+      const minGap = Math.min(34, 340 / items.length);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 1; i < items.length; i++) if (items[i].deg - items[i - 1].deg < minGap) items[i].deg = items[i - 1].deg + minGap;
+        const overflow = (items[items.length - 1].deg + minGap) - (items[0].deg + 360);
+        if (overflow > 0) for (let i = 0; i < items.length; i++) items[i].deg -= overflow / 2;
+      }
+      badgesBox.innerHTML = items.map(({ cat, sum, deg }) => {
+        const rad = (deg - 90) * (Math.PI / 180), x = 160 + 122 * Math.cos(rad), y = 160 + 122 * Math.sin(rad);
+        const pctVal = expMonth > 0 ? Math.round((sum / expMonth) * 100) : 0;
+        return `<div class="orbit-badge" style="left:${x.toFixed(1)}px; top:${y.toFixed(1)}px;" onclick="openTxModal('expense', '${cat.id}')"><span class="orbit-icon" style="color:${cat.color};">${iconSvg(cat.icon, 24, 2.3)}</span><span class="orbit-pct" style="color:${cat.color};">${pctVal}%</span><span class="orbit-sum">${Math.round(sum)}</span></div>`;
+      }).join('');
+      document.getElementById('donutChart').style.background = `conic-gradient(${stops.join(', ')})`;
+    }
+    const listBox = document.getElementById('txListContainer');
+    const totalIncCount = incTotals.inc_labor.items.length + incTotals.inc_other.items.length;
+    if (totalIncCount === 0 && Object.keys(expTotals).length === 0) {
+      listBox.innerHTML = `<div class="empty-hint">${I18N[db.lang].emptyPeriod}</div>`;
+      return;
+    }
+
+    let html = '';
+    if (totalIncCount > 0) {
+      const renderIncSub = (catId, title, iconKey) => {
+        const grp = incTotals[catId];
+        if (grp.items.length === 0) return '';
+        const rows = grp.items.map(item => {
+          const acc = db.accounts.find(a => a.id === item.accountId);
+          return `<div class="tx-item"><div style="flex:1; padding-right:8px;"><div>${item.note || title}</div><div class="tx-meta">${fmtDayMonth(item.date)} • ${acc ? acc.name : ''}</div></div><div style="display:flex; align-items:center; gap:6px;"><span class="val-green" style="white-space:nowrap;">+${fmt(item.amount, acc?.currency || 'BYN')}</span><button class="icon-btn mini-act" onclick="closeModal('balanceModal'); editTx('${item.id}')">${iconSvg('edit', 16)}</button><button class="icon-btn mini-act" style="color:var(--red);" onclick="deleteTx('${item.id}')">${iconSvg('trash', 16)}</button></div></div>`;
+        }).join('');
+        return `<div style="margin-top:6px;"><div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; padding:4px 0;"><span style="display:flex; align-items:center; gap:6px;">${iconSvg(iconKey, 16, 2)} ${title} (${grp.items.length})</span><span class="val-green">+${fmt(grp.sum, displayCur)}</span></div><div style="display:flex; flex-direction:column; gap:6px;">${rows}</div></div>`;
+      };
+      html += `<div class="cat-group"><div class="cat-header" onclick="this.nextElementSibling.classList.toggle('open')"><div class="cat-left" style="flex:1; min-width:0; padding-right:8px;"><span class="cat-dot" style="background:var(--green)"></span><span class="cat-title" style="flex-wrap:wrap;">Доходы (Оплата труда и прочие) <span class="cat-count">${totalIncCount}</span></span></div><span class="val-green" style="white-space:nowrap; flex-shrink:0;">+${fmt((incTotals.inc_labor?.sum || 0) + (incTotals.inc_other?.sum || 0), displayCur)}</span></div><div class="cat-items">${renderIncSub('inc_labor', 'Оплата труда', 'briefcase')}${renderIncSub('inc_other', 'Прочие доходы', 'gift')}</div></div>`;
+    }
+
+    html += Object.entries(expTotals).map(([catId, data]) => {
+      const cat = db.expenseCategories.find(c => c.id === catId) || { name: 'Другое', icon: 'tag', color: '#888' };
+      const itemsHtml = data.items.map(item => {
+        const acc = db.accounts.find(a => a.id === item.accountId);
+        return `<div class="tx-item"><div style="flex:1; padding-right:8px;"><div>${item.note || cat.name}</div><div class="tx-meta">${fmtDayMonth(item.date)} • ${acc ? acc.name : ''}</div></div><div style="display:flex; align-items:center; gap:6px;"><span class="val-red" style="white-space:nowrap;">−${fmt(item.amount, acc?.currency || 'BYN')}</span><button class="icon-btn mini-act" onclick="closeModal('balanceModal'); editTx('${item.id}')">${iconSvg('edit', 16)}</button><button class="icon-btn mini-act" style="color:var(--red);" onclick="deleteTx('${item.id}')">${iconSvg('trash', 16)}</button></div></div>`;
+      }).join('');
+      return `<div class="cat-group"><div class="cat-header" onclick="this.nextElementSibling.classList.toggle('open')"><div class="cat-left"><span class="cat-dot" style="background:${cat.color}"></span><span class="cat-title">${iconSvg(cat.icon, 18, 2)} ${cat.name} <span class="cat-count">${data.items.length}</span></span></div><span class="val-red" style="white-space:nowrap;">−${fmt(data.sum, displayCur)}</span></div><div class="cat-items">${itemsHtml}</div></div>`;
+    }).join('');
+    listBox.innerHTML = html;
+  }
+
+  function deleteTx(txId) {
+    const idx = db.transactions.findIndex(t => t.id === txId);
+    if (idx === -1) return;
+    const tx = db.transactions[idx];
+    if (!confirm(`Удалить операцию «${tx.note || 'Без заметки'}» на сумму ${tx.amount.toFixed(2)}?`)) return;
+    const linkedClient = tx.clientId ? db.clients.find(c => c.id === tx.clientId) : db.clients.find(c => tx.note && tx.note.includes(`[Клиент: ${c.name}]`));
+    if (linkedClient) {
+      const payHist = linkedClient.history.find(h => h.txId === tx.id || (h.type === 'payment' && h.date === tx.date));
+      const oldPaid = tx.clientTotalPaid || (payHist ? Math.abs(payHist.amount) : tx.amount);
+      linkedClient.balance = Number((linkedClient.balance + oldPaid).toFixed(2));
+      let toRestore = oldPaid;
+      [...linkedClient.history].reverse().forEach(h => {
+        if ((h.type === 'material' || h.type === 'work') && toRestore > 0 && (h.paidAmount || 0) > 0) {
+          const sub = Math.min(toRestore, h.paidAmount);
+          h.paidAmount = Number((h.paidAmount - sub).toFixed(2));
+          toRestore = Number((toRestore - sub).toFixed(2));
+        }
+      });
+      if (payHist) linkedClient.history = linkedClient.history.filter(item => item.id !== payHist.id);
+      db.transactions = db.transactions.filter(t => !(t.clientId === linkedClient.id && t.date === tx.date && (t.clientTotalPaid === oldPaid || t.id === tx.id)) && !(t.note && t.note.includes(`[Клиент: ${linkedClient.name}]`) && t.date === tx.date));
+      saveDB(); renderAll(); return;
+    }
+    db.stockLogs = db.stockLogs.filter(l => l.txId !== txId);
+    db.transactions.splice(idx, 1);
+    saveDB(); renderAll();
+  }
+  let editingTxId = null;
+  const ACCOUNT_ICONS = ['wallet', 'card', 'register', 'piggy', 'coins', 'dollar', 'euro', 'landmark'];
+
+  function getAccPicto(acc) {
+    const ic = acc.icon || (acc.id === 'acc_cash' ? 'wallet' : 'card');
+    return { icon: iconSvg(ic, 20, 2), short: acc.name };
+  }
+
+  function openAccountsModal() {
+    showAccountsList();
+    openModal('accountsModal');
+  }
+
+  function showAccountsList() {
+    document.getElementById('accModalTitle').textContent = 'Счета и карты';
+    document.getElementById('accountsListView').style.display = 'flex';
+    document.getElementById('accountEditorView').style.display = 'none';
+    document.getElementById('accountsManageList').innerHTML = db.accounts.map(acc => {
+      const bal = getAccountCurrentBalance(acc.id);
+      const ic = acc.icon || 'card';
+      return `<div class="list-row" style="cursor:pointer;" onclick="openAccountEditor('${acc.id}')"><div style="display:flex; align-items:center; gap:10px;"><span style="width:40px; height:40px; border-radius:12px; background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--green);">${iconSvg(ic, 22, 2)}</span><div><strong>${acc.name}</strong><div class="tx-meta">${acc.currency}${acc.inTotal === false ? ' • Не в общем балансе' : ''}</div></div></div><span class="${bal >= 0 ? 'val-green' : 'val-red'}" style="font-size:15px;">${fmt(bal, acc.currency)}</span></div>`;
+    }).join('');
+  }
+
+  function openAccountEditor(accId) {
+    const acc = accId ? db.accounts.find(a => a.id === accId) : null;
+    document.getElementById('accModalTitle').textContent = acc ? 'Редактировать счёт' : 'Новый счёт / карта';
+    document.getElementById('accountsListView').style.display = 'none';
+    document.getElementById('accountEditorView').style.display = 'flex';
+    document.getElementById('editAccId').value = acc ? acc.id : '';
+    document.getElementById('editAccName').value = acc ? acc.name : '';
+    document.getElementById('editAccCurrency').value = acc ? acc.currency : 'BYN';
+    document.getElementById('editAccInitBal').value = acc ? (acc.initBalance || 0) : '';
+    document.getElementById('editAccInTotal').checked = acc ? (acc.inTotal !== false) : true;
+    document.getElementById('deleteAccBtn').style.display = (acc && db.accounts.length > 1) ? 'inline-flex' : 'none';
+    const curIc = acc ? (acc.icon || 'card') : 'card';
+    document.getElementById('editAccIcon').value = curIc;
+    document.getElementById('accIconPickerGrid').innerHTML = ACCOUNT_ICONS.map(ic => `<div class="icon-pick-item ${ic === curIc ? 'selected' : ''}" style="padding:12px;" onclick="pickAccountIcon('${ic}', this)">${iconSvg(ic, 24, 2)}</div>`).join('');
+  }
+
+  function pickAccountIcon(ic, el) {
+    document.getElementById('editAccIcon').value = ic;
+    document.querySelectorAll('#accIconPickerGrid .icon-pick-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function saveAccountEditor() {
+    const id = document.getElementById('editAccId').value;
+    const name = document.getElementById('editAccName').value.trim();
+    const currency = document.getElementById('editAccCurrency').value;
+    const initBalance = parseFloat(document.getElementById('editAccInitBal').value) || 0;
+    const inTotal = document.getElementById('editAccInTotal').checked;
+    const icon = document.getElementById('editAccIcon').value || 'card';
+    if (!name) return alert('Введите название счёта или карты');
+    if (id) {
+      const acc = db.accounts.find(a => a.id === id);
+      if (acc) { acc.name = name; acc.currency = currency; acc.initBalance = initBalance; acc.inTotal = inTotal; acc.icon = icon; }
+    } else {
+      db.accounts.push({ id: 'acc_' + Date.now(), name, currency, icon, initBalance, inTotal, type: 'main' });
+    }
+    saveDB(); showAccountsList(); renderAll();
+  }
+
+  function deleteAccountEditor() {
+    const id = document.getElementById('editAccId').value;
+    if (!id) return;
+    if (db.transactions.some(t => t.accountId === id || t.accountToId === id)) return alert('По этому счёту уже есть операции. Сначала удалите или перенесите их.');
+    if (!confirm('Удалить этот счёт?')) return;
+    db.accounts = db.accounts.filter(a => a.id !== id);
+    saveDB(); showAccountsList(); renderAll();
+  }
+  const PRESET_ICONS = ['wrench','hammer','zap','droplet','flame','box','car','fuel','cart','coffee','home','receipt','phone','heart','shirt','hygiene','film','paw','gift','briefcase','landmark','users','wallet','card','tag'];
+  let catReorderMode = false, holdTimer = null, txCatExplicitlyChosen = false;
+
+  function renderAccPicker(selectedAccId) {
+    const activeAcc = db.accounts.find(a => a.id === selectedAccId) || db.accounts[0];
+    document.getElementById('txAccount').value = activeAcc.id;
+    const p = getAccPicto(activeAcc);
+    document.getElementById('accTriggerBtn').innerHTML = `${p.icon} <span style="font-size:12px;">${activeAcc.currency}</span>`;
+    document.getElementById('accPickerGrid').innerHTML = db.accounts.map(acc => {
+      const itemP = getAccPicto(acc);
+      return `<div class="acc-picto ${acc.id === activeAcc.id ? 'selected' : ''}" onclick="selectAccPicto('${acc.id}')"><span class="acc-picto-icon">${itemP.icon}</span><span class="acc-picto-label">${itemP.short}</span></div>`;
+    }).join('');
+  }
+
+  function toggleAccPicker() { document.getElementById('accPickerGrid').classList.toggle('open'); }
+  function selectAccPicto(accId) { renderAccPicker(accId); document.getElementById('accPickerGrid').classList.remove('open'); }
+
+  function editTx(txId) {
+    let tx = db.transactions.find(t => t.id === txId);
+    if (!tx) {
+      db.clients.forEach(c => {
+        const h = c.history.find(item => item.txId === txId);
+        if (h && !tx) tx = db.transactions.find(t => t.clientId === c.id && t.date === h.date) || db.transactions.find(t => t.note && t.note.includes(`[Клиент: ${c.name}]`) && t.date === h.date);
+      });
+    }
+    if (!tx) return;
+    editingTxId = tx.id; catReorderMode = false; txCatExplicitlyChosen = true;
+    document.getElementById('txModalTitle').textContent = 'Редактировать операцию';
+    setTxMode(tx.type, tx.categoryId);
+    document.getElementById('txDate').value = tx.date;
+    renderAccPicker(tx.accountId);
+    document.getElementById('accPickerGrid').classList.remove('open');
+    populateAccountSelect('txAccountTo', false);
+    if (tx.accountToId) document.getElementById('txAccountTo').value = tx.accountToId;
+    document.getElementById('txAmountTo').value = tx.amountTo || '';
+    const clSel = document.getElementById('txClient');
+    clSel.innerHTML = '<option value="">— Без привязки к проекту —</option>' + db.clients.map(c => `<option value="${c.id}">${c.name} (${c.balance >= 0 ? 'Долг: ' + c.balance.toFixed(2) : 'Аванс: ' + Math.abs(c.balance).toFixed(2)})</option>`).join('');
+    const linkedClient = tx.clientId ? db.clients.find(c => c.id === tx.clientId) : db.clients.find(c => tx.note && tx.note.includes(`[Клиент: ${c.name}]`));
+    if (linkedClient) {
+      document.getElementById('txClientGroup').style.display = 'flex';
+      clSel.value = linkedClient.id;
+      const payHist = linkedClient.history.find(h => h.txId === txId || (h.type === 'payment' && h.date === tx.date));
+      document.getElementById('txAmount').value = tx.clientTotalPaid || (payHist ? Math.abs(payHist.amount) : tx.amount);
+      document.getElementById('txNote').value = (tx.note || '').replace(/^\[Клиент:.*?\]\s*/, '');
+    } else {
+      document.getElementById('txAmount').value = tx.amount;
+      document.getElementById('txNote').value = tx.note || '';
+    }
+    openModal('txModal');
+  }
+
+  function updateTxMainButtons() {
+    const mode = currentTxMode, toggleBtn = document.getElementById('toggleCatGridBtn'), saveBtn = document.getElementById('txSaveDirectBtn'), drawer = document.getElementById('txCatDrawer');
+    if (!toggleBtn || !saveBtn) return;
+    if (mode === 'transfer') { saveBtn.style.display = 'flex'; saveBtn.textContent = 'СОХРАНИТЬ ПЕРЕВОД'; return; }
+    const list = mode === 'income' ? db.incomeCategories : db.expenseCategories;
+    const cat = list.find(c => c.id === document.getElementById('txCategory').value);
+    const isDrawerOpen = drawer && drawer.style.display !== 'none';
+    if (txCatExplicitlyChosen && cat) {
+      toggleBtn.style.display = 'flex'; toggleBtn.className = 'btn-outline';
+      toggleBtn.innerHTML = `<span style="width:12px; height:12px; border-radius:50%; background:${cat.color}; display:inline-block;"></span> <span>Категория: <b>${cat.name}</b> (изменить)</span>`;
+      saveBtn.style.display = 'flex'; saveBtn.textContent = 'СОХРАНИТЬ';
+    } else {
+      toggleBtn.style.display = isDrawerOpen ? 'none' : 'flex'; toggleBtn.className = 'btn-sm';
+      toggleBtn.textContent = 'ВЫБОР КАТЕГОРИИ';
+      saveBtn.style.display = isDrawerOpen ? 'flex' : 'none'; saveBtn.textContent = 'СОХРАНИТЬ';
+    }
+  }
+
+  function calcPress(ch) {
+    const inp = document.getElementById('txAmount');
+    if (!inp) return;
+    let val = String(inp.value || '').replace(',', '.');
+    if (ch === '=') {
+      try {
+        const clean = val.replace(/[^0-9+\-*/.]/g, '');
+        if (!clean) return;
+        const res = Function('"use strict";return (' + clean + ')')();
+        if (isFinite(res)) inp.value = Number(res.toFixed(2));
+      } catch {}
+      return;
+    }
+    if (['+', '-', '*', '/'].includes(ch)) {
+      if (!val) return;
+      if (['+', '-', '*', '/'].includes(val.slice(-1))) { inp.value = val.slice(0, -1) + ch; return; }
+    }
+    inp.value = val + ch;
+  }
+
+  function calcBackspace() {
+    const inp = document.getElementById('txAmount');
+    if (inp) inp.value = String(inp.value || '').slice(0, -1);
+  }
+
+  function toggleTxCatGrid(forceOpen = null) {
+    const inp = document.getElementById('txAmount');
+    if (inp && /[+\-*/]/.test(inp.value.slice(1))) calcPress('=');
+    const drawer = document.getElementById('txCatDrawer'), calcPad = document.getElementById('txCalcPad');
+    if (!drawer) return;
+    const show = forceOpen !== null ? forceOpen : (drawer.style.display === 'none');
+    drawer.style.display = show ? 'flex' : 'none';
+    if (calcPad) calcPad.style.display = show ? 'none' : 'grid';
+    updateTxMainButtons();
+  }
+  function openTxModal(mode, preselectCatId = null) {
+    editingTxId = null; catReorderMode = false; txCatExplicitlyChosen = Boolean(preselectCatId);
+    document.getElementById('txModalTitle').textContent = mode === 'expense' ? 'Новый расход' : (mode === 'income' ? 'Новый доход' : 'Перевод');
+    setTxMode(mode, preselectCatId);
+    document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txAmountTo').value = '';
+    document.getElementById('txNote').value = '';
+    renderAccPicker(db.accounts[0].id);
+    document.getElementById('accPickerGrid').classList.remove('open');
+    populateAccountSelect('txAccountTo', false);
+    const clSel = document.getElementById('txClient');
+    clSel.innerHTML = '<option value="">— Без привязки к проекту —</option>' + db.clients.map(c => `<option value="${c.id}">${c.name} (${c.balance >= 0 ? 'Долг: ' + c.balance.toFixed(2) : 'Аванс: ' + Math.abs(c.balance).toFixed(2)})</option>`).join('');
+    openModal('txModal');
+  }
+
+  function setTxMode(mode, preselectCatId = null) {
+    currentTxMode = mode;
+    document.getElementById('modeExpense').classList.toggle('active', mode === 'expense');
+    document.getElementById('modeIncome').classList.toggle('active', mode === 'income');
+    document.getElementById('modeTransfer').classList.toggle('active', mode === 'transfer');
+    document.getElementById('txAccToGroup').style.display = mode === 'transfer' ? 'flex' : 'none';
+    document.getElementById('txAmountToGroup').style.display = mode === 'transfer' ? 'flex' : 'none';
+    document.getElementById('txCatGroup').style.display = mode === 'transfer' ? 'none' : 'flex';
+    document.getElementById('txClientGroup').style.display = mode === 'income' ? 'flex' : 'none';
+    const drawer = document.getElementById('txCatDrawer');
+    if (drawer) drawer.style.display = 'none';
+    const cp = document.getElementById('txCalcPad');
+    if (cp) cp.style.display = (mode === 'transfer') ? 'none' : 'grid';
+    if (mode !== 'transfer') {
+      const list = mode === 'income' ? db.incomeCategories : db.expenseCategories;
+      const activeId = (preselectCatId && list.some(c => c.id === preselectCatId)) ? preselectCatId : list[0].id;
+      document.getElementById('txCategory').value = activeId;
+      renderCategoryGrid(activeId);
+    }
+    updateTxMainButtons();
+  }
+
+  function startCatHold() {
+    if (currentTxMode !== 'expense') return;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { catReorderMode = !catReorderMode; renderCategoryGrid(document.getElementById('txCategory').value); }, 1500);
+  }
+  function cancelCatHold() { clearTimeout(holdTimer); }
+  function toggleCatReorderMode() { catReorderMode = !catReorderMode; renderCategoryGrid(document.getElementById('txCategory').value); }
+  function moveExpenseCat(idx, dir) {
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= db.expenseCategories.length) return;
+    const temp = db.expenseCategories[idx]; db.expenseCategories[idx] = db.expenseCategories[newIdx]; db.expenseCategories[newIdx] = temp;
+    saveDB(); renderCategoryGrid(document.getElementById('txCategory').value);
+  }
+
+  function renderCategoryGrid(activeId) {
+    const isExp = currentTxMode === 'expense', list = isExp ? db.expenseCategories : db.incomeCategories;
+    const labelEl = document.getElementById('txCatDrawerHeader');
+    if (labelEl) {
+      labelEl.innerHTML = isExp ? `<div style="display:flex; justify-content:space-between; align-items:center;"><span>Категория (удерживайте плитку для порядка)</span><button type="button" style="background:none; border:none; color:var(--primary); font-weight:700; font-size:12px; cursor:pointer;" onclick="toggleCatReorderMode()">${catReorderMode ? 'Готово' : 'Порядок / Ред.'}</button></div>` : 'Категория';
+    }
+    let cellsHtml = list.map((c, idx) => {
+      const reorderControls = (isExp && catReorderMode) ? `<div class="cat-reorder-bar" onclick="event.stopPropagation()"><button type="button" onclick="moveExpenseCat(${idx}, -1)">◀</button><button type="button" onclick="openCategoryEditor('${c.id}')">${iconSvg('edit', 14)}</button><button type="button" onclick="moveExpenseCat(${idx}, 1)">▶</button></div>` : '';
+      return `<div class="cat-cell ${c.id === activeId ? 'selected' : ''} ${(isExp && catReorderMode) ? 'reordering' : ''}" onmousedown="startCatHold()" onmouseup="cancelCatHold()" onmouseleave="cancelCatHold()" ontouchstart="startCatHold()" ontouchend="cancelCatHold()" onclick="if(!catReorderMode) selectCategoryCell('${c.id}', this)"><div class="cat-coin" style="background:${c.color || '#2563eb'};">${iconSvg(c.icon, 21, 2.1)}</div><span class="cat-cell-name">${c.name}</span>${reorderControls}</div>`;
+    }).join('');
+    if (isExp) cellsHtml += `<div class="cat-cell cat-add-cell" onclick="openCategoryEditor(null)"><div class="cat-coin" style="background:#e2e8f0; color:var(--primary); box-shadow:none;">${iconSvg('plus', 22, 2.4)}</div><span class="cat-cell-name">Добавить</span></div>`;
+    document.getElementById('txCategoryGrid').innerHTML = cellsHtml;
+  }
+
+  function selectCategoryCell(catId, el) {
+    document.getElementById('txCategory').value = catId;
+    txCatExplicitlyChosen = true;
+    document.querySelectorAll('#txCategoryGrid .cat-cell').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    const rawAmt = parseFloat(document.getElementById('txAmount').value);
+    const isFreeVisit = (currentTxMode === 'income' && catId === 'inc_labor' && rawAmt === 0);
+    if ((!isNaN(rawAmt) && rawAmt > 0) || isFreeVisit) saveTransaction(); else toggleTxCatGrid(false);
+  }
+  const DISTINCT_PALETTE = ['#e34935','#1d7afc','#22a06b','#ffab00','#00a3bf','#8270db','#e91e63','#d97008','#36b37e','#6554c0','#00875a','#de350b','#0052cc','#ff8b00','#403294','#00b8d9','#bf2600','#5e6c84'];
+
+  function getFreeCategoryColor() {
+    const used = db.expenseCategories.map(c => (c.color || '').toLowerCase());
+    const free = DISTINCT_PALETTE.find(col => !used.includes(col.toLowerCase()));
+    if (free) return free;
+    return '#' + [1,2,3].map(i => (((db.expenseCategories.length * 73 * i) % 180) + 40).toString(16).padStart(2, '0')).join('');
+  }
+
+  function openCategoryEditor(catId) {
+    const cat = catId ? db.expenseCategories.find(c => c.id === catId) : null;
+    document.getElementById('catEditorTitle').textContent = cat ? 'Редактировать категорию' : 'Новая категория';
+    document.getElementById('editCatId').value = cat ? cat.id : '';
+    document.getElementById('editCatName').value = cat ? cat.name : '';
+    const curIcon = cat && SVG_ICONS[cat.icon] ? cat.icon : 'wrench';
+    document.getElementById('editCatIcon').value = curIcon;
+    document.getElementById('editCatColor').value = cat ? cat.color : getFreeCategoryColor();
+    document.getElementById('deleteCatEditorBtn').style.display = cat ? 'block' : 'none';
+    const previewEl = document.getElementById('catIconPreview');
+    if (previewEl) previewEl.innerHTML = iconSvg(curIcon, 26, 2.2);
+    document.getElementById('iconPickerGrid').innerHTML = PRESET_ICONS.map(ic => `<div class="icon-pick-item ${ic === curIcon ? 'selected' : ''}" onclick="pickPresetIcon('${ic}', this)">${iconSvg(ic, 22)}</div>`).join('');
+    openModal('catEditorModal');
+  }
+
+  function pickPresetIcon(ic, el) {
+    document.getElementById('editCatIcon').value = ic;
+    const previewEl = document.getElementById('catIconPreview');
+    if (previewEl) previewEl.innerHTML = iconSvg(ic, 26, 2.2);
+    document.querySelectorAll('#iconPickerGrid .icon-pick-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function isColorClose(hex1, hex2) {
+    const p = h => (!h || !h.startsWith('#') || h.length < 7) ? null : [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const c1 = p(hex1), c2 = p(hex2);
+    return (!c1 || !c2) ? hex1.toLowerCase() === hex2.toLowerCase() : Math.hypot(c1[0]-c2[0], c1[1]-c2[1], c1[2]-c2[2]) < 45;
+  }
+
+  function saveCategoryEditor() {
+    const id = document.getElementById('editCatId').value, name = document.getElementById('editCatName').value.trim(), icon = document.getElementById('editCatIcon').value || 'tag', color = document.getElementById('editCatColor').value;
+    if (!name) return alert('Введите название категории');
+    const conflict = db.expenseCategories.find(c => c.id !== id && isColorClose(c.color, color));
+    if (conflict) {
+      if (!confirm(`Этот цвет уже занят в статье «${conflict.name}».\n\nНажмите «ОК», чтобы забрать цвет сюда, а старой статье назначить свободный.`)) return;
+      conflict.color = getFreeCategoryColor();
+    }
+    if (id) {
+      const cat = db.expenseCategories.find(c => c.id === id);
+      if (cat) { cat.name = name; cat.icon = icon; cat.color = color; }
+    } else {
+      const newId = 'exp_' + Date.now();
+      db.expenseCategories.push({ id: newId, name, icon, color });
+      document.getElementById('txCategory').value = newId;
+    }
+    saveDB(); closeModal('catEditorModal'); renderCategoryGrid(document.getElementById('txCategory').value); renderAll();
+  }
+
+  function deleteFromCategoryEditor() {
+    const id = document.getElementById('editCatId').value;
+    if (!id) return;
+    deleteExpenseCategory(id); closeModal('catEditorModal');
+    const fallback = db.expenseCategories[0]?.id || '';
+    document.getElementById('txCategory').value = fallback; renderCategoryGrid(fallback);
+  }
+
+  function saveTransaction() {
+    const rawAmt = parseFloat(document.getElementById('txAmount').value), catId = document.getElementById('txCategory').value;
+    const isFreeVisit = (currentTxMode === 'income' && catId === 'inc_labor' && rawAmt === 0);
+    if (isNaN(rawAmt) || (rawAmt <= 0 && !isFreeVisit)) return alert('Введите корректную сумму');
+    const accId = document.getElementById('txAccount').value, date = document.getElementById('txDate').value || new Date().toISOString().slice(0, 10), note = document.getElementById('txNote').value.trim();
+
+    if (editingTxId) {
+      const tx = db.transactions.find(t => t.id === editingTxId);
+      const linkedClient = tx && (tx.clientId ? db.clients.find(c => c.id === tx.clientId) : db.clients.find(c => tx.note && tx.note.includes(`[Клиент: ${c.name}]`)));
+      if (tx && linkedClient && currentTxMode === 'income') {
+        const payHist = linkedClient.history.find(h => h.txId === tx.id || (h.type === 'payment' && h.date === tx.date));
+        const oldPaid = tx.clientTotalPaid || (payHist ? Math.abs(payHist.amount) : tx.amount);
+        linkedClient.balance = Number((linkedClient.balance + oldPaid).toFixed(2));
+        let toRestore = oldPaid;
+        [...linkedClient.history].reverse().forEach(h => {
+          if ((h.type === 'material' || h.type === 'work') && toRestore > 0 && (h.paidAmount || 0) > 0) {
+            const sub = Math.min(toRestore, h.paidAmount); h.paidAmount = Number((h.paidAmount - sub).toFixed(2)); toRestore = Number((toRestore - sub).toFixed(2));
+          }
+        });
+        if (payHist) linkedClient.history = linkedClient.history.filter(item => item.id !== payHist.id);
+        db.transactions = db.transactions.filter(t => !(t.clientId === linkedClient.id && t.date === tx.date && (t.clientTotalPaid === oldPaid || t.id === tx.id)) && !(t.note && t.note.includes(`[Клиент: ${linkedClient.name}]`) && t.date === tx.date));
+        editingTxId = null;
+      } else if (tx) {
+        tx.type = currentTxMode; tx.amount = rawAmt; tx.accountId = accId; tx.date = date; tx.note = note;
+        if (currentTxMode === 'transfer') { tx.accountToId = document.getElementById('txAccountTo').value; tx.amountTo = parseFloat(document.getElementById('txAmountTo').value) || rawAmt; }
+        else tx.categoryId = catId;
+        editingTxId = null; saveDB(); closeModal('txModal'); renderAll(); return;
+      }
+    }
+
+    const newTxId = 'tx_' + Date.now();
+    if (currentTxMode === 'transfer') {
+      const accToId = document.getElementById('txAccountTo').value;
+      if (accId === accToId) return alert('Выберите разные счета');
+      db.transactions.push({ id: newTxId, type: 'transfer', amount: rawAmt, amountTo: parseFloat(document.getElementById('txAmountTo').value) || rawAmt, accountId: accId, accountToId: accToId, date, note });
+    } else {
+      const clientId = currentTxMode === 'income' ? document.getElementById('txClient').value : '';
+      if (clientId) {
+        const client = db.clients.find(c => c.id === clientId);
+        if (client) {
+          client.balance = Number((client.balance - rawAmt).toFixed(2));
+          client.history.push({ id: 'hist_' + Date.now() + Math.random(), date, type: 'payment', desc: note ? `Оплата (${note})` : 'Оплата от клиента', amount: -rawAmt, accId, txId: newTxId });
+          recalcClientLedger(client);
+        }
+      } else {
+        db.transactions.push({ id: newTxId, type: currentTxMode, amount: rawAmt, accountId: accId, categoryId: catId, date, note });
+      }
+    }
+    saveDB(); closeModal('txModal'); renderAll();
+  }
+  let currentAdvMode = 'take';
+  function setAdvMode(mode) {
+    currentAdvMode = mode;
+    document.getElementById('advModeTake').classList.toggle('active', mode === 'take');
+    document.getElementById('advModeReturn').classList.toggle('active', mode === 'return');
+    document.getElementById('advAmountLabel').textContent = mode === 'take' ? 'Сумма аванса (BYN)' : 'Сумма возврата клиенту (BYN)';
+    document.getElementById('advSaveBtn').textContent = mode === 'take' ? 'Записать' : 'Провести возврат';
+  }
+
+  function openAdvanceModal(preselectClientId = '') {
+    if (db.clients.length === 0) return alert('Сначала создайте проект через кнопку «+ Работа»');
+    setAdvMode('take');
+    document.getElementById('advDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('advClientSelect').innerHTML = db.clients.map(c => {
+      const info = c.balance < 0 ? ` (остаток аванса: ${Math.abs(c.balance).toFixed(2)} BYN)` : '';
+      return `<option value="${c.id}" ${c.id === preselectClientId ? 'selected' : ''}>${c.name}${info}</option>`;
+    }).join('');
+    document.getElementById('advAmount').value = '';
+    document.getElementById('advNote').value = '';
+    openModal('advanceModal');
+  }
+
+  function saveClientAdvance() {
+    const client = db.clients.find(c => c.id === document.getElementById('advClientSelect').value);
+    const amt = parseFloat(document.getElementById('advAmount').value);
+    const date = document.getElementById('advDate').value || new Date().toISOString().slice(0, 10);
+    const note = document.getElementById('advNote').value.trim();
+    if (!client || isNaN(amt) || amt <= 0) return alert('Укажите проект и корректную сумму');
+    if (currentAdvMode === 'take') {
+      client.balance = Number((client.balance - amt).toFixed(2));
+      client.history.push({ id: 'hist_' + Date.now() + Math.random(), date, type: 'payment', desc: note ? `Принят аванс (${note})` : 'Принят аванс', amount: -amt, isEnvelope: true, txId: 'env_' + Date.now() });
+    } else {
+      client.balance = Number((client.balance + amt).toFixed(2));
+      client.history.push({ id: 'hist_' + Date.now() + Math.random(), date, type: 'payment', desc: note ? `Возврат сдачи (${note})` : 'Возврат остатка аванса', amount: amt, isEnvelope: true, txId: null });
+    }
+    recalcClientLedger(client); saveDB(); closeModal('advanceModal'); renderAll();
+  }
+
+  function openQuickLotModal(preselectClientId = '') {
+    if (db.clients.length === 0) return alert('Сначала добавьте проект через кнопку «+ Работа»');
+    document.getElementById('qlClientSelect').innerHTML = db.clients.map(c => `<option value="${c.id}" ${c.id === preselectClientId ? 'selected' : ''}>${c.name}</option>`).join('');
+    document.getElementById('qlDesc').value = ''; document.getElementById('qlBuy').value = ''; document.getElementById('qlSell').value = '';
+    document.getElementById('qlBuyer').value = 'master';
+    populateAccountSelect('qlAccountSelect', true);
+    openModal('quickLotModal');
+  }
+
+  function saveQuickLot() {
+    const client = db.clients.find(c => c.id === document.getElementById('qlClientSelect').value);
+    const desc = document.getElementById('qlDesc').value.trim() || 'Материалы по объекту (лот)';
+    const buyer = document.getElementById('qlBuyer')?.value || 'master';
+    const buy = parseFloat(document.getElementById('qlBuy').value) || 0;
+    const sell = parseFloat(document.getElementById('qlSell').value) || 0;
+    const accId = document.getElementById('qlAccountSelect').value;
+    if (!client || (buyer === 'master' && sell <= 0)) return alert('Укажите проект и сумму');
+
+    const today = new Date().toISOString().slice(0, 10);
+    const chargeAmt = buyer === 'client' ? 0 : sell;
+    const margin = Number((chargeAmt - buy).toFixed(2));
+    const logId = 'log_' + Date.now() + Math.random();
+    const buyerTag = buyer === 'client' ? 'Закупка клиента' : `Закупка мастера: ${buy.toFixed(2)}, Клиенту: ${sell.toFixed(2)} BYN`;
+
+    client.history.push({ id: 'hist_' + Date.now() + Math.random(), date: today, type: 'material', desc: `${desc} (${buyerTag})`, amount: chargeAmt, buyTotal: buy, buyer, paidAmount: 0, accId, logId });
+    client.balance = Number((client.balance + chargeAmt).toFixed(2));
+    recalcClientLedger(client);
+
+    db.stockLogs.push({ id: logId, date: today, name: `${desc} [${buyer === 'client' ? 'Клиент' : 'Мастер'}]`, qtyText: 'Лот', clientName: client.name, buyTotal: buy, sellTotal: chargeAmt, margin, txId: null });
+    saveDB(); closeModal('quickLotModal'); renderAll();
+  }
+
+  function openClientModal(preselectName = '') {
+    document.getElementById('clientNameInput').value = preselectName;
+    document.getElementById('clientWorkAmount').value = '';
+    document.getElementById('clientWorkNote').value = '';
+    const allNames = [...new Set([...(db.crmClients || []).map(c => c.name), ...(db.clients || []).map(c => c.name)])];
+    document.getElementById('clientsDatalist').innerHTML = allNames.map(n => `<option value="${n}">`).join('');
+    openModal('clientModal');
+  }
+
+  function saveClientWork() {
+    const name = document.getElementById('clientNameInput').value.trim();
+    const amt = parseFloat(document.getElementById('clientWorkAmount').value) || 0;
+    const note = document.getElementById('clientWorkNote').value.trim();
+    if (!name) return alert('Введите имя клиента или адрес');
+    let client = db.clients.find(c => c.name.toLowerCase() === name.toLowerCase());
+    if (!client) {
+      client = { id: 'cl_' + Date.now(), name, balance: 0, history: [] };
+      db.clients.push(client);
+      if (!db.crmClients.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        db.crmClients.push({ id: 'crm_' + Date.now(), name, phone: '', note: note || '', toEnabled: false, toPeriod: 6, toNextDate: '' });
+      }
+    }
+    if (amt > 0) {
+      const today = new Date().toISOString().slice(0, 10);
+      client.history.push({ id: 'hist_' + Date.now() + Math.random(), date: today, type: 'work', desc: note || 'Выполненные работы / Услуги', amount: amt, paidAmount: 0 });
+      client.balance = Number((client.balance + amt).toFixed(2));
+      recalcClientLedger(client);
+    }
+    saveDB(); closeModal('clientModal'); renderAll();
+  }
+  let activeProjectModalId = null;
+
+  function renderClients() {
+    const y = viewDate.getFullYear(), m = viewDate.getMonth();
+    let debt = 0, adv = 0;
+    db.clients.forEach(c => {
+      if (c.balance > 0) debt += c.balance;
+      if (c.balance < 0) adv += Math.abs(c.balance);
+    });
+    document.getElementById('clientsDebtTotal').textContent = fmt(debt);
+    document.getElementById('clientsAdvTotal').textContent = fmt(adv);
+
+    const visibleClients = db.clients.filter(c => {
+      const hasTxInMonth = c.history.some(h => {
+        const d = new Date(h.date);
+        return d.getFullYear() === y && d.getMonth() === m;
+      });
+      return hasTxInMonth || c.balance !== 0;
+    });
+
+    const box = document.getElementById('clientsListContainer');
+    if (visibleClients.length === 0) {
+      box.innerHTML = '<div class="empty-hint">В этом месяце не было услуг и нет незакрытых долгов</div>';
+      return;
+    }
+
+    box.innerHTML = visibleClients.map(c => {
+      const stateBadge = c.isCompleted
+        ? `<span style="display:inline-flex; align-items:center; gap:4px; background:#ecfdf5; color:var(--green); border:1px solid #a7f3d0; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700;">${iconSvg('check', 12, 2.5)} Выполнена</span>`
+        : `<span style="display:inline-flex; align-items:center; gap:4px; background:#fff7ed; color:#ea580c; border:1px solid #fed7aa; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700;">${iconSvg('clock', 12, 2.3)} В работе</span>`;
+      const status = c.balance > 0
+        ? `<span class="val-green" style="white-space:nowrap;">Долг: +${fmt(c.balance)}</span>`
+        : (c.balance < 0 ? `<span class="val-red" style="white-space:nowrap;">Аванс: −${fmt(Math.abs(c.balance))}</span>` : `<span style="color:var(--text-sec); white-space:nowrap;">0.00 BYN</span>`);
+
+      return `<div class="cat-group"><div class="cat-header" onclick="openProjectDetail('${c.id}')"><div style="flex:1; padding-right:8px;"><div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><strong>${c.name}</strong>${stateBadge}</div></div><div style="display:flex; align-items:center; gap:6px;">${status}</div></div></div>`;
+    }).join('');
+
+    if (activeProjectModalId && document.getElementById('projectDetailModal')?.classList.contains('open')) {
+      renderProjectDetailContent(activeProjectModalId);
+    }
+  }
+
+  function openProjectDetail(clientId) {
+    activeProjectModalId = clientId;
+    renderProjectDetailContent(clientId);
+    openModal('projectDetailModal');
+  }
+
+  function renderProjectDetailContent(clientId) {
+    const c = db.clients.find(x => x.id === clientId);
+    if (!c) return closeModal('projectDetailModal');
+    c.history.forEach((h, idx) => { if (!h.id) h.id = 'legacy_' + idx + '_' + Math.random(); });
+
+    document.getElementById('projectDetailTitle').textContent = c.name;
+    const works = c.history.filter(h => h.type === 'work');
+    const materials = c.history.filter(h => h.type === 'material');
+    const payments = c.history.filter(h => h.type === 'payment' || h.amount < 0);
+
+    const sumWork = works.reduce((s, x) => s + x.amount, 0);
+    const sumMat = materials.reduce((s, x) => s + x.amount, 0);
+    const sumPay = payments.reduce((s, x) => s + Math.abs(x.amount), 0);
+
+    const renderSubList = (arr, emptyText, isPay = false) => {
+      if (arr.length === 0) return `<div class="tx-meta" style="padding:4px 0;">${emptyText}</div>`;
+      return arr.map(h => `
+        <div class="tx-item">
+          <div style="flex:1; padding-right:8px;">
+            <div>${h.desc}</div>
+            <div class="tx-meta">${fmtDayMonth(h.date)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="${isPay ? 'val-red' : 'val-green'}" style="white-space:nowrap;">${isPay ? '−' : '+'}${fmt(Math.abs(h.amount))}</span>
+            <button class="icon-btn mini-act" onclick="openHistEdit('${c.id}', '${h.id}')">${iconSvg('edit', 16)}</button>
+            <button class="icon-btn mini-act" style="color:var(--red);" onclick="deleteClientHistory('${c.id}', '${h.id}')">${iconSvg('trash', 16)}</button>
+          </div>
+        </div>`).join('');
+    };
+
+    document.getElementById('projectDetailBody').innerHTML = `
+      <div class="action-tiles">
+        <button class="action-tile" style="background:#fff7ed; border-color:#fed7aa; color:var(--primary);" onclick="openClientModal('${c.name.replace(/'/g, "\\'")}')">${iconSvg('plus', 18)}<span>+ Работа</span></button>
+        <button class="action-tile" onclick="openQuickLotModal('${c.id}')">${iconSvg('box', 18)}<span>+ Материалы</span></button>
+        <button class="action-tile call" onclick="openAdvanceModal('${c.id}')">${iconSvg('wallet', 18)}<span>+ Аванс</span></button>
+      </div>
+      <div class="action-tiles" style="grid-template-columns: 1fr 1fr;">
+        <button class="action-tile" onclick="editClientCard('${c.id}')">${iconSvg('edit', 18)}<span>Переименовать</span></button>
+        <button class="action-tile danger" onclick="deleteClientCard('${c.id}')">${iconSvg('trash', 18)}<span>Удалить проект</span></button>
+      </div>
+      <button style="width:100%; padding:13px 14px; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; ${c.isCompleted ? 'background:#ecfdf5; color:var(--green); border:1.5px solid #a7f3d0;' : 'background:#f97316; color:#fff; border:none;'}" onclick="toggleClientStatus('${c.id}')">
+        ${c.isCompleted ? `${iconSvg('check', 17, 2.4)} Вернуть в работу` : `${iconSvg('check', 17, 2.4)} Работа выполнена`}
+      </button>
+      <div style="background:var(--bg); padding:10px 12px; border-radius:12px; font-size:12px; display:flex; justify-content:space-between;">
+        <span>Работы: <b>${fmt(sumWork)}</b></span>
+        <span>Мат-лы: <b>${fmt(sumMat)}</b></span>
+        <span>Оплачено: <b>${fmt(sumPay)}</b></span>
+      </div>
+      <div style="font-size:12px; font-weight:700; color:var(--text-sec); margin-top:4px;">РАБОТЫ И УСЛУГИ (${works.length})</div>
+      ${renderSubList(works, 'Работы не начислялись')}
+      <div style="font-size:12px; font-weight:700; color:var(--text-sec); margin-top:6px;">МАТЕРИАЛЫ (${materials.length})</div>
+      ${renderSubList(materials, 'Материалы не списывались')}
+      <div style="font-size:12px; font-weight:700; color:var(--text-sec); margin-top:6px;">АВАНСЫ И ОПЛАТЫ (${payments.length})</div>
+      ${renderSubList(payments, 'Оплат не поступало', true)}
+    `;
+  }
+  function openHistEdit(clientId, histId) {
+    const client = db.clients.find(c => c.id === clientId);
+    if (!client) return;
+    const h = client.history.find(item => item.id === histId);
+    if (!h) return;
+    if (h.type === 'payment' && h.txId) { editTx(h.txId); return; }
+    const modal = document.getElementById('editHistModal');
+    if (modal) document.body.appendChild(modal);
+    document.getElementById('ehClientId').value = clientId;
+    document.getElementById('ehHistId').value = histId;
+    document.getElementById('ehDesc').value = h.desc.replace(/\s*\(Закупка.*?\)$/, '');
+    document.getElementById('ehAmount').value = Math.abs(h.amount);
+    if (h.type === 'material') {
+      document.getElementById('ehBuyGroup').style.display = 'flex';
+      document.getElementById('ehBuy').value = h.buyTotal ?? 0;
+      document.getElementById('ehAmountLabel').textContent = 'Цена для клиента (BYN)';
+    } else {
+      document.getElementById('ehBuyGroup').style.display = 'none';
+      document.getElementById('ehAmountLabel').textContent = h.type === 'payment' ? 'Сумма оплаты (BYN)' : 'Стоимость работы (BYN)';
+    }
+    modal.style.display = 'flex'; modal.style.zIndex = '99999'; modal.classList.add('open');
+  }
+
+  function toggleClientStatus(clientId) {
+    const client = db.clients.find(c => c.id === clientId);
+    if (!client) return;
+    if (!client.isCompleted) {
+      if (client.balance > 0 && !confirm(`У клиента «${client.name}» остался непогашенный долг ${client.balance.toFixed(2)} BYN.\n\nЕсли сдадите объект сейчас, в Кассу уйдёт только уже оплаченная часть. Продолжить?`)) return;
+      client.isCompleted = true;
+      client.completedDate = new Date().toISOString().slice(0, 10);
+    } else {
+      client.isCompleted = false;
+    }
+    recalcClientLedger(client); saveDB(); renderAll();
+  }
+
+  function recalcClientLedger(client) {
+    client.history.forEach(item => { if (item.type === 'work' || item.type === 'material') item.paidAmount = 0; });
+    db.transactions = db.transactions.filter(t => t.clientId !== client.id);
+    if (!client.isCompleted) return;
+    const closeDate = client.completedDate || new Date().toISOString().slice(0, 10);
+    const defaultAccId = (db.accounts.find(a => a.type === 'main')?.id) || 'acc_cash';
+    const payments = client.history.filter(item => item.type === 'payment' && item.amount < 0);
+    payments.forEach(p => {
+      let left = Math.abs(p.amount), realizedMargin = 0, realizedLabor = 0;
+      const paidMats = [];
+      const matAccId = (client.history.find(h => h.type === 'material' && h.accId)?.accId) || p.accId || defaultAccId;
+      const laborAccId = p.accId || defaultAccId;
+      client.history.forEach(h => {
+        if (h.type === 'material' && left > 0) {
+          const unpaid = Number((h.amount - (h.paidAmount || 0)).toFixed(2));
+          if (unpaid > 0) {
+            const payNow = Math.min(left, unpaid), buyCap = h.buyTotal ?? h.amount;
+            const prevCost = Math.min(h.paidAmount || 0, buyCap), newCost = Math.min((h.paidAmount || 0) + payNow, buyCap);
+            const marginDelta = Number((payNow - (newCost - prevCost)).toFixed(2));
+            realizedMargin = Number((realizedMargin + marginDelta).toFixed(2));
+            if (marginDelta > 0) paidMats.push(h.desc.replace(/\s*\(Закупка.*?\)$/, ''));
+            h.paidAmount = Number(((h.paidAmount || 0) + payNow).toFixed(2));
+            left = Number((left - payNow).toFixed(2));
+          }
+        }
+      });
+      client.history.forEach(h => {
+        if (h.type === 'work' && left > 0) {
+          const unpaid = Number((h.amount - (h.paidAmount || 0)).toFixed(2));
+          if (unpaid > 0) {
+            const payWork = Math.min(left, unpaid);
+            realizedLabor = Number((realizedLabor + payWork).toFixed(2));
+            h.paidAmount = Number(((h.paidAmount || 0) + payWork).toFixed(2));
+            left = Number((left - payWork).toFixed(2));
+          }
+        }
+      });
+      const txBaseId = p.txId || ('tx_cl_' + Date.now() + Math.random());
+      const cleanNote = `[Клиент: ${client.name}] ` + (p.desc || '').replace(/^Оплата\s*\(?|\)?$/g, '');
+      if (realizedLabor > 0) db.transactions.push({ id: txBaseId, type: 'income', amount: realizedLabor, accountId: laborAccId, categoryId: 'inc_labor', date: closeDate, note: cleanNote, clientId: client.id, clientTotalPaid: Math.abs(p.amount) });
+      if (realizedMargin > 0) db.transactions.push({ id: realizedLabor > 0 ? ('tx_m_' + Date.now() + Math.random()) : txBaseId, type: 'income', amount: realizedMargin, accountId: matAccId, categoryId: 'inc_other', date: closeDate, note: `[Клиент: ${client.name}] ${paidMats.join('; ')}`, clientId: client.id, clientTotalPaid: Math.abs(p.amount), isMarginTx: true });
+    });
+  }
+
+  function deleteClientHistory(clientId, histId) {
+    const client = db.clients.find(c => c.id === clientId);
+    if (!client) return;
+    const idx = client.history.findIndex(item => item.id === histId);
+    if (idx === -1 || !confirm('Удалить эту запись из истории проекта?')) return;
+    const h = client.history[idx];
+    client.balance = Number((client.balance - h.amount).toFixed(2));
+    if (h.logId) db.stockLogs = db.stockLogs.filter(l => l.id !== h.logId);
+    client.history.splice(idx, 1);
+    recalcClientLedger(client); saveDB(); renderAll();
+  }
+
+  function editClientCard(clientId) {
+    const client = db.clients.find(c => c.id === clientId);
+    if (!client) return;
+    const newName = prompt('Имя клиента / адрес объекта:', client.name);
+    if (newName === null || !newName.trim()) return;
+    client.name = newName.trim();
+    saveDB(); renderAll();
+  }
+
+  function deleteClientCard(clientId) {
+    const idx = db.clients.findIndex(c => c.id === clientId);
+    if (idx === -1) return;
+    const client = db.clients[idx];
+    if (!confirm(`Удалить проект «${client.name}» и все его проводки?`)) return;
+    db.transactions = db.transactions.filter(t => t.clientId !== client.id);
+    db.clients.splice(idx, 1);
+    closeModal('projectDetailModal');
+    saveDB(); renderAll();
+  }
+  function saveEditedHistoryItem() {
+    const clientId = document.getElementById('ehClientId').value, histId = document.getElementById('ehHistId').value;
+    const client = db.clients.find(c => c.id === clientId);
+    if (!client) return;
+    const h = client.history.find(item => item.id === histId);
+    if (!h) return;
+    const finalTitle = document.getElementById('ehDesc').value.trim() || h.desc;
+    const newAmt = parseFloat(document.getElementById('ehAmount').value);
+    if (isNaN(newAmt) || newAmt < 0) return alert('Введите корректную сумму');
+    if (h.type === 'material') {
+      const newBuy = parseFloat(document.getElementById('ehBuy').value) || 0;
+      client.balance = Number((client.balance - h.amount + newAmt).toFixed(2));
+      h.amount = newAmt; h.buyTotal = newBuy;
+      h.desc = `${finalTitle} (Закупка: ${newBuy.toFixed(2)}, Клиенту: ${newAmt.toFixed(2)} BYN)`;
+      if (h.logId) {
+        const log = db.stockLogs.find(l => l.id === h.logId);
+        if (log) { log.name = finalTitle; log.buyTotal = newBuy; log.sellTotal = newAmt; log.margin = Number((newAmt - newBuy).toFixed(2)); }
+      }
+    } else {
+      const signedNew = h.type === 'payment' ? -newAmt : newAmt;
+      client.balance = Number((client.balance - h.amount + signedNew).toFixed(2));
+      h.amount = signedNew; h.desc = finalTitle;
+    }
+    recalcClientLedger(client); saveDB(); closeModal('editHistModal'); renderAll();
+  }
+
+  function openStockAddModal() {
+    document.getElementById('stockModalTitle').textContent = 'Оприходовать материал на склад';
+    document.getElementById('stockAddForm').style.display = 'flex';
+    document.getElementById('stockWriteOffForm').style.display = 'none';
+    openModal('stockModal');
+  }
+
+  function saveStockItem() {
+    const name = document.getElementById('stName').value.trim(), unit = document.getElementById('stUnit').value.trim() || 'шт.';
+    const qty = parseFloat(document.getElementById('stQty').value) || 0, buyPrice = parseFloat(document.getElementById('stBuyPrice').value) || 0, sellPrice = parseFloat(document.getElementById('stSellPrice').value) || 0;
+    if (!name || qty <= 0) return alert('Укажите наименование и количество');
+    db.stock.push({ id: 'st_' + Date.now(), name, unit, qty, buyPrice, sellPrice });
+    saveDB(); closeModal('stockModal'); renderAll();
+  }
+
+  function openWriteOffModal(itemId) {
+    const item = db.stock.find(s => s.id === itemId);
+    if (!item || db.clients.length === 0) return alert('Сначала добавьте хотя бы один проект');
+    document.getElementById('stockModalTitle').textContent = 'Списание на проект';
+    document.getElementById('stockAddForm').style.display = 'none';
+    document.getElementById('stockWriteOffForm').style.display = 'flex';
+    document.getElementById('woItemId').value = item.id;
+    document.getElementById('woItemInfo').textContent = `${item.name} (Остаток: ${item.qty} ${item.unit}, Выход: ${item.sellPrice} BYN)`;
+    document.getElementById('woClientSelect').innerHTML = db.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    populateAccountSelect('woAccountSelect', true);
+    openModal('stockModal');
+  }
+
+  function confirmWriteOff() {
+    const item = db.stock.find(s => s.id === document.getElementById('woItemId').value);
+    const client = db.clients.find(c => c.id === document.getElementById('woClientSelect').value);
+    const qty = parseFloat(document.getElementById('woQty').value), accId = document.getElementById('woAccountSelect').value;
+    if (!item || !client || isNaN(qty) || qty <= 0 || qty > item.qty) return alert('Некорректное количество');
+    const today = new Date().toISOString().slice(0, 10);
+    item.qty = Number((item.qty - qty).toFixed(2));
+    const buyTotal = Number((item.buyPrice * qty).toFixed(2)), clientCharge = Number((item.sellPrice * qty).toFixed(2)), margin = Number((clientCharge - buyTotal).toFixed(2));
+    const logId = 'log_' + Date.now() + Math.random();
+    client.balance = Number((client.balance + clientCharge).toFixed(2));
+    client.history.push({ id: 'hist_' + Date.now() + Math.random(), date: today, type: 'material', desc: `${item.name} — ${qty} ${item.unit} × ${item.sellPrice} BYN (Закупка мастера)`, amount: clientCharge, buyTotal, buyer: 'master', paidAmount: 0, accId, stockId: item.id, qty, logId });
+    recalcClientLedger(client);
+    db.stockLogs.push({ id: logId, date: today, name: item.name, qtyText: `${qty} ${item.unit}`, clientName: client.name, buyTotal, sellTotal: clientCharge, margin, txId: null });
+    saveDB(); closeModal('stockModal'); renderAll();
+  }
+
+  function renderStock() {
+    const box = document.getElementById('stockListContainer'), activeStock = db.stock.filter(s => s.qty > 0);
+    box.innerHTML = activeStock.length === 0 ? '<div class="empty-hint">На складе нет активных остатков</div>' : activeStock.map(s => `<div class="list-row"><div style="flex:1; padding-right:8px;"><strong>${s.name}</strong> (${s.qty} ${s.unit})<div class="tx-meta">Вход: ${s.buyPrice} • Клиенту: ${s.sellPrice} BYN</div></div><div style="display:flex; align-items:center; gap:6px;"><button class="btn-outline" onclick="openWriteOffModal('${s.id}')">Списать</button><button class="icon-btn mini-act" onclick="editStockItem('${s.id}')">${iconSvg('edit', 16)}</button><button class="icon-btn mini-act" style="color:var(--red);" onclick="deleteStockItem('${s.id}')">${iconSvg('trash', 16)}</button></div></div>`).join('');
+    const logBox = document.getElementById('stockLogContainer');
+    if (!db.stockLogs || db.stockLogs.length === 0) { logBox.innerHTML = '<div class="empty-hint">Журнал списаний материалов пока пуст</div>'; } else {
+      const totalMargin = db.stockLogs.reduce((s, l) => s + (l.margin || 0), 0);
+      const rows = [...db.stockLogs].reverse().map(l => `<div class="tx-item" style="flex-direction:column; align-items:stretch; gap:4px;"><div style="display:flex; justify-content:space-between;"><strong>${l.name} (${l.qtyText})</strong><span class="val-green">Прибыль: +${fmt(l.margin)}</span></div><div class="tx-meta">${fmtDayMonth(l.date)} • Клиент: <b>${l.clientName}</b></div><div class="tx-meta">Закупка: ${fmt(l.buyTotal)} → Продажа: ${fmt(l.sellTotal)}</div></div>`).join('');
+      logBox.innerHTML = `<div class="balance-row" style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);"><span>Общая прибыль по материалам:</span><span class="val-green">+${fmt(totalMargin)}</span></div><div style="display:flex; flex-direction:column; gap:8px;">${rows}</div>`;
+    }
+  }
+
+  function editStockItem(itemId) {
+    const s = db.stock.find(i => i.id === itemId); if (!s) return;
+    const newName = prompt('Наименование материала:', s.name); if (newName === null) return;
+    const newQty = parseFloat(prompt(`Остаток (${s.unit}):`, s.qty)); if (isNaN(newQty) || newQty < 0) return alert('Некорректный остаток');
+    const newBuy = parseFloat(prompt('Цена закупки (вход, BYN):', s.buyPrice)); if (isNaN(newBuy) || newBuy < 0) return alert('Некорректная цена закупки');
+    const newSell = parseFloat(prompt('Цена для клиента (выход, BYN):', s.sellPrice)); if (isNaN(newSell) || newSell < 0) return alert('Некорректная цена для клиента');
+    s.name = newName.trim() || s.name; s.qty = newQty; s.buyPrice = newBuy; s.sellPrice = newSell;
+    saveDB(); renderAll();
+  }
+
+  function deleteStockItem(itemId) {
+    const idx = db.stock.findIndex(i => i.id === itemId);
+    if (idx === -1 || !confirm(`Удалить позицию «${db.stock[idx].name}» со склада?`)) return;
+    db.stock.splice(idx, 1); saveDB(); renderAll();
+  }
+  function openReportsModal() {
+    setReportPeriod(currentReportPeriod || 'month');
+    openModal('reportsModal');
+  }
+
+  function setReportPeriod(p) {
+    currentReportPeriod = p;
+    ['day', 'month', 'year', 'custom'].forEach(k => {
+      const btn = document.getElementById('repBtn' + k.charAt(0).toUpperCase() + k.slice(1));
+      if (btn) btn.classList.toggle('active', k === p);
+    });
+    const customBox = document.getElementById('reportCustomDates');
+    if (customBox) {
+      customBox.style.display = p === 'custom' ? 'grid' : 'none';
+      if (p === 'custom') {
+        const today = new Date().toISOString().slice(0, 10);
+        if (!document.getElementById('repDateFrom').value) document.getElementById('repDateFrom').value = today.slice(0, 8) + '01';
+        if (!document.getElementById('repDateTo').value) document.getElementById('repDateTo').value = today;
+      }
+    }
+    renderReports();
+  }
+
+  function renderReports() {
+    const p = currentReportPeriod || 'month';
+    const y = viewDate.getFullYear(), m = viewDate.getMonth();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const dFrom = document.getElementById('repDateFrom')?.value || '';
+    const dTo = document.getElementById('repDateTo')?.value || '';
+
+    const inPeriod = (isoDate) => {
+      if (!isoDate) return false;
+      if (p === 'day') return isoDate === todayStr;
+      const d = new Date(isoDate);
+      if (p === 'month') return d.getFullYear() === y && d.getMonth() === m;
+      if (p === 'year') return d.getFullYear() === y;
+      if (p === 'custom') return (!dFrom || isoDate >= dFrom) && (!dTo || isoDate <= dTo);
+      return true;
+    };
+
+    let labor = 0, otherInc = 0;
+    const expByCat = {};
+    db.transactions.forEach(tx => {
+      if (!inPeriod(tx.date)) return;
+      if (tx.type === 'income') {
+        if (tx.categoryId === 'inc_labor') labor += tx.amount;
+        else otherInc += tx.amount;
+      }
+      if (tx.type === 'expense') {
+        expByCat[tx.categoryId] = (expByCat[tx.categoryId] || 0) + tx.amount;
+      }
+    });
+
+    const totalInc = labor + otherInc;
+    const totalExp = Object.values(expByCat).reduce((a, b) => a + b, 0);
+    const net = totalInc - totalExp;
+
+    const expHtml = Object.entries(expByCat).map(([id, sum]) => {
+      const cat = db.expenseCategories.find(c => c.id === id) || { name: 'Другое', icon: 'tag' };
+      const pct = totalExp > 0 ? ((sum / totalExp) * 100).toFixed(1) : 0;
+      return `<div class="balance-row"><span style="display:flex; align-items:center; gap:8px;">${iconSvg(cat.icon, 17, 2)} ${cat.name} (${pct}%)</span><span class="val-red" style="white-space:nowrap;">${fmt(sum)}</span></div>`;
+    }).join('');
+
+    // Рейтинг клиентов по закрытым объектам (чистая прибыль + количество обращений)
+    const closedClients = db.clients.filter(c => c.isCompleted).map(c => {
+      const sumWork = c.history.filter(h => h.type === 'work').reduce((s, x) => s + x.amount, 0);
+      const sumMatSell = c.history.filter(h => h.type === 'material').reduce((s, x) => s + x.amount, 0);
+      const sumMatBuy = c.history.filter(h => h.type === 'material').reduce((s, x) => s + (x.buyTotal || 0), 0);
+      const profit = Number((sumWork + Math.max(0, sumMatSell - sumMatBuy)).toFixed(2));
+      const visits = Math.max(1, c.history.filter(h => h.type === 'work').length);
+      return { id: c.id, name: c.name, profit, visits };
+    });
+
+    const topCount = Math.max(1, Math.min(3, Math.ceil(closedClients.length * 0.35)));
+    const topByProfit = new Set([...closedClients].sort((a, b) => b.profit - a.profit).slice(0, topCount).filter(x => x.profit > 0).map(x => x.id));
+    const topByVisits = new Set([...closedClients].sort((a, b) => b.visits - a.visits).slice(0, topCount).filter(x => x.visits >= 2).map(x => x.id));
+
+    const ranked = [...closedClients].sort((a, b) => {
+      const aVip = (topByProfit.has(a.id) && topByVisits.has(a.id)) ? 1 : 0;
+      const bVip = (topByProfit.has(b.id) && topByVisits.has(b.id)) ? 1 : 0;
+      return (bVip - aVip) || (b.profit - a.profit) || (b.visits - a.visits);
+    });
+
+    const rankHtml = ranked.length === 0
+      ? '<div class="tx-meta">Закрытых объектов пока нет (нажмите «Работа выполнена» в проекте)</div>'
+      : ranked.map((r, i) => {
+          const isVip = topByProfit.has(r.id) && topByVisits.has(r.id);
+          return `<div class="tx-item"><div><b>${i + 1}. ${r.name}</b> ${isVip ? '<span class="vip-badge">VIP</span>' : ''}<div class="tx-meta">Закрытых обращений: ${r.visits}</div></div><span class="val-green" style="white-space:nowrap;">+${fmt(r.profit)}</span></div>`;
+        }).join('');
+
+    document.getElementById('reportsContainer').innerHTML = `
+      <div class="balance-table" style="background:var(--bg); padding:12px; border-radius:14px;">
+        <div class="balance-row"><span>Приход (труд + дельта)</span><span class="val-green">+${fmt(totalInc)}</span></div>
+        <div class="balance-row"><span>Расход за период</span><span class="val-red">−${fmt(totalExp)}</span></div>
+        <div class="balance-row total"><span>Чистая прибыль</span><span class="${net >= 0 ? 'val-green' : 'val-red'}">${fmt(net)}</span></div>
+      </div>
+      ${expHtml ? `<div style="display:flex; flex-direction:column; gap:8px;">${expHtml}</div>` : ''}
+      <div style="font-size:13px; font-weight:800; margin-top:4px;">Рейтинг клиентов (прибыль + постоянство)</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">${rankHtml}</div>
+    `;
+  }
+  async function processReceiptAI() {
+    if (!db.apiKey) return alert('Сначала укажите Gemini API Key в меню');
+    const files = document.getElementById('receiptInput').files;
+    if (!files || files.length === 0) return alert('Выберите фото чека');
+    const resBox = document.getElementById('scanResultBox');
+    resBox.style.display = 'flex'; resBox.innerHTML = '<div>Распознаю чек через Gemini...</div>';
+    const catsList = db.expenseCategories.map(c => `${c.id}: ${c.name}`).join(', ');
+    const file = files[0];
+    const base64 = await new Promise(r => { const reader = new FileReader(); reader.onload = () => r(reader.result.split(',')[1]); reader.readAsDataURL(file); });
+    const prompt = `Распознай чек. Сгруппируй товары по категориям из списка: [${catsList}]. Верни строго JSON-массив объектов вида [{"categoryId":"id","amount":12.50,"note":"список товаров"}]. Без markdown-обёртки.`;
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${db.apiKey}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type, data: base64 } }] }] })
+      });
+      const data = await resp.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+      const accId = document.getElementById('scanAccount').value, today = new Date().toISOString().slice(0, 10);
+      parsed.forEach(group => {
+        db.transactions.push({ id: 'tx_' + Date.now() + Math.random(), type: 'expense', amount: Number(group.amount), accountId: accId, categoryId: db.expenseCategories.some(c => c.id === group.categoryId) ? group.categoryId : db.expenseCategories[0].id, date: today, note: group.note || 'Чек (AI)' });
+      });
+      saveDB(); closeModal('scannerModal'); renderAll();
+      alert(`Готово! Добавлено позиций и групп: ${parsed.length}`);
+    } catch (e) { resBox.innerHTML = `<div class="val-red">Ошибка распознавания: ${e.message}</div>`; }
+  }
+
+  function saveApiKey() { db.apiKey = document.getElementById('geminiKeyInput').value.trim(); saveDB(); alert('API-ключ сохранён'); }
+  function renderManageCats() {
+    document.getElementById('manageCatsList').innerHTML = db.expenseCategories.map(c => `<div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:6px 0; border-bottom:1px solid var(--border);"><span style="display:flex; align-items:center; gap:8px;"><span style="width:26px; height:26px; border-radius:50%; background:${c.color}; color:#fff; display:inline-flex; align-items:center; justify-content:center;">${iconSvg(c.icon, 14, 2.2)}</span><strong>${c.name}</strong></span><div style="display:flex; gap:6px;"><button class="icon-btn mini-act" onclick="openCategoryEditor('${c.id}')">${iconSvg('edit', 16)}</button><button class="icon-btn mini-act" style="color:var(--red);" onclick="deleteExpenseCategory('${c.id}')">${iconSvg('trash', 16)}</button></div></div>`).join('');
+  }
+  function deleteExpenseCategory(catId) {
+    if (db.transactions.some(t => t.categoryId === catId)) return alert('Нельзя удалить статью, по которой уже есть операции в базе.');
+    const idx = db.expenseCategories.findIndex(c => c.id === catId);
+    if (idx === -1 || !confirm(`Удалить статью «${db.expenseCategories[idx].name}»?`)) return;
+    db.expenseCategories.splice(idx, 1); saveDB(); renderManageCats(); renderAll();
+  }
+  function resetAllData() {
+    if (!confirm('ВНИМАНИЕ! Удалить ВСЕ операции, клиентов, задачи, остатки склада и журналы?')) return;
+    if (!confirm('Точно очистить базу до нуля? Это действие нельзя отменить.')) return;
+    const savedKey = db.apiKey || '', savedCats = db.expenseCategories, savedTabs = db.enabledTabs;
+    db = structuredClone(DEFAULT_DATA); db.crmClients = []; db.tasks = []; db.apiKey = savedKey; db.expenseCategories = savedCats;
+    if (savedTabs) db.enabledTabs = savedTabs;
+    saveDB(); closeModal('menuModal'); renderAll(); alert('База полностью очищена!');
+  }
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fbp_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  }
+  function importBackup(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        db = JSON.parse(reader.result);
+        if (!db.stockLogs) db.stockLogs = [];
+        if (!db.crmClients) db.crmClients = [];
+        if (!db.tasks) db.tasks = [];
+        saveDB(); renderAll(); closeModal('menuModal'); alert('База успешно восстановлена!');
+      } catch { alert('Ошибка чтения файла резервной копии'); }
+    };
+    reader.readAsText(file);
+  }
+
+  function applyModuleTabs() {
+    if (!db.enabledTabs) db.enabledTabs = { crm: true, tasks: true, clients: true, stock: true };
+    const tabsBar = document.querySelector('.tabs');
+    let visibleCount = 1;
+    ['crm', 'tasks', 'clients', 'stock'].forEach(key => {
+      const isOn = db.enabledTabs[key] !== false;
+      const btn = document.querySelector(`.tab-btn[data-tab="${key}"]`);
+      if (btn) btn.style.display = isOn ? '' : 'none';
+      if (isOn) visibleCount++;
+      const chk = document.getElementById('modTab' + key.charAt(0).toUpperCase() + key.slice(1));
+      if (chk) chk.checked = isOn;
+    });
+    if (tabsBar) tabsBar.style.gridTemplateColumns = `repeat(${visibleCount}, 1fr)`;
+  }
+
+  function toggleModuleTab(key, isOn) {
+    if (!db.enabledTabs) db.enabledTabs = { crm: true, tasks: true, clients: true, stock: true };
+    db.enabledTabs[key] = isOn; saveDB(); applyModuleTabs();
+    const activeSec = document.querySelector('.tab-content.active');
+    if (!isOn && activeSec && activeSec.id === 'tab-' + key) switchTab('cash');
+  }
+
+  // Вкладка: Оперативные задачи
+  function addQuickTask() {
+    const inp = document.getElementById('newTaskText');
+    const text = (inp?.value || '').trim();
+    if (!text) return;
+    const clientName = document.getElementById('newTaskClient')?.value || '';
+    const dueDate = document.getElementById('newTaskDate')?.value || '';
+    db.tasks.unshift({ id: 'tsk_' + Date.now(), text, clientName, dueDate, done: false });
+    inp.value = '';
+    document.getElementById('newTaskDate').value = '';
+    saveDB(); renderTasks();
+  }
+
+  function toggleTaskDone(id) {
+    const t = db.tasks.find(x => x.id === id);
+    if (!t) return;
+    t.done = !t.done;
+    saveDB(); renderTasks();
+  }
+
+  function deleteTask(id) {
+    db.tasks = db.tasks.filter(x => x.id !== id);
+    saveDB(); renderTasks();
+  }
+
+  function renderTasks() {
+    const clSel = document.getElementById('newTaskClient');
+    if (clSel) {
+      const prev = clSel.value;
+      const names = [...new Set([...(db.crmClients || []).map(c => c.name), ...(db.clients || []).map(c => c.name)])];
+      clSel.innerHTML = '<option value="">— Без клиента —</option>' + names.map(n => `<option value="${n}">${n}</option>`).join('');
+      if (prev && names.includes(prev)) clSel.value = prev;
+    }
+
+    const box = document.getElementById('tasksListContainer');
+    if (!box) return;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const dueToClients = (db.crmClients || []).filter(c => c.toEnabled && c.toNextDate && c.toNextDate <= todayStr);
+
+    let html = '';
+    if (dueToClients.length > 0) {
+      html += `<div style="font-size:12px; font-weight:800; color:var(--red); margin-bottom:6px;">ПОРА ПЛАНОВОЕ ТО (${dueToClients.length})</div>`;
+      html += dueToClients.map(c => `<div class="task-row" style="cursor:pointer;" onclick="openCrmDetail('${c.id}')"><div style="flex:1;"><strong>${c.name}</strong><div class="tx-meta">${c.note || 'Плановое ТО'} • Срок: ${fmtDayMonth(c.toNextDate)}</div></div><span style="color:var(--primary); font-size:12px; font-weight:700;">Открыть →</span></div>`).join('');
+      if (db.tasks.length > 0) html += '<hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">';
+    }
+
+    if (db.tasks.length === 0 && dueToClients.length === 0) {
+      box.innerHTML = '<div class="empty-hint">Оперативных задач пока нет. Напишите задачу выше за 5 секунд.</div>';
+      return;
+    }
+
+    const sortedTasks = [...db.tasks].sort((a, b) => Number(a.done) - Number(b.done));
+    html += sortedTasks.map(t => `
+      <div class="task-row">
+        <button type="button" class="task-check ${t.done ? 'done' : ''}" onclick="toggleTaskDone('${t.id}')">${t.done ? iconSvg('check', 16, 2.6) : ''}</button>
+        <div style="flex:1; ${t.done ? 'opacity:0.5; text-decoration:line-through;' : ''}">
+          <div style="font-size:14px; font-weight:600;">${t.text}</div>
+          ${(t.clientName || t.dueDate) ? `<div class="tx-meta">${[t.clientName, t.dueDate ? fmtDayMonth(t.dueDate) : ''].filter(Boolean).join(' • ')}</div>` : ''}
+        </div>
+        <button class="icon-btn mini-act" style="color:var(--red);" onclick="deleteTask('${t.id}')">${iconSvg('trash', 16)}</button>
+      </div>`).join('');
+    box.innerHTML = html;
+  }
+  let activeCrmDetailId = null;
+
+  function setCrmToPeriod(months) {
+    document.getElementById('crmToPeriod').value = String(months);
+    [6, 12].forEach(m => { const b = document.getElementById('toBtn' + m); if (b) b.classList.toggle('active', m === months); });
+    const customBtn = document.getElementById('toBtnCustom'), fields = document.getElementById('crmToFields');
+    if (customBtn) customBtn.classList.remove('active');
+    if (fields) fields.classList.remove('custom-date-on');
+    const d = new Date(); d.setMonth(d.getMonth() + months);
+    document.getElementById('crmToNextDate').value = d.toISOString().slice(0, 10);
+  }
+
+  function setCrmToCustom() {
+    document.getElementById('crmToPeriod').value = '0';
+    [6, 12].forEach(m => { const b = document.getElementById('toBtn' + m); if (b) b.classList.remove('active'); });
+    const customBtn = document.getElementById('toBtnCustom'), fields = document.getElementById('crmToFields');
+    if (customBtn) customBtn.classList.add('active');
+    if (fields) fields.classList.add('custom-date-on');
+    const dateInp = document.getElementById('crmToNextDate');
+    if (dateInp) { dateInp.focus(); if (typeof dateInp.showPicker === 'function') { try { dateInp.showPicker(); } catch {} } }
+  }
+
+  function markCrmToCustom() {
+    document.getElementById('crmToPeriod').value = '0';
+    [6, 12].forEach(m => { const b = document.getElementById('toBtn' + m); if (b) b.classList.remove('active'); });
+    const customBtn = document.getElementById('toBtnCustom'), fields = document.getElementById('crmToFields');
+    if (customBtn) customBtn.classList.add('active');
+    if (fields) fields.classList.add('custom-date-on');
+  }
+
+  function toggleCrmToFields() {
+    const on = document.getElementById('crmToEnabled').checked;
+    document.getElementById('crmToFields').style.display = on ? 'flex' : 'none';
+    if (on && !document.getElementById('crmToNextDate').value) setCrmToPeriod(parseInt(document.getElementById('crmToPeriod').value, 10) || 6);
+  }
+
+  function addCrmToPhoneCalendar(id) {
+    const c = db.crmClients.find(x => x.id === id);
+    if (!c || !c.toNextDate) return alert('Сначала укажите дату следующего ТО');
+    const cleanDate = c.toNextDate.replace(/-/g, ''), title = `Плановое ТО: ${c.name}`;
+    const phones = [c.phone, c.phone2, c.phone3].filter(Boolean).join(', ');
+    const details = [c.note ? `Оборудование/объект: ${c.note}` : '', phones ? `Телефон: ${phones}` : ''].filter(Boolean).join('\\n');
+    const icsLines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FinancesSelfEmployed//CRM//RU','BEGIN:VEVENT',`UID:${c.id}_${cleanDate}@fbp`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,`DTSTART:${cleanDate}T100000`,`DTEND:${cleanDate}T110000`,`SUMMARY:${title}`,`DESCRIPTION:${details}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:${title}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `TO_${c.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_').slice(0, 20)}.ics`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function pickContactFromPhone() {
+    if (!('contacts' in navigator && 'ContactsManager' in window)) return alert('Выбор из записной книги работает на смартфоне Android (в Chrome) после размещения приложения по HTTPS-ссылке.');
+    try {
+      const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+      if (!contacts || contacts.length === 0) return;
+      const picked = contacts[0];
+      if (picked.name && picked.name.length > 0) {
+        const curName = document.getElementById('crmName').value.trim();
+        document.getElementById('crmName').value = curName ? `${picked.name[0]}, ${curName}` : picked.name[0];
+      }
+      if (picked.tel && picked.tel.length > 0) {
+        document.getElementById('crmPhone').value = picked.tel[0]; formatByPhoneInput(document.getElementById('crmPhone'));
+        if (picked.tel[1]) { document.getElementById('crmPhone2').value = picked.tel[1]; formatByPhoneInput(document.getElementById('crmPhone2')); }
+        if (picked.tel[2]) { document.getElementById('crmPhone3').value = picked.tel[2]; formatByPhoneInput(document.getElementById('crmPhone3')); }
+        syncCrmPhoneFields();
+      }
+    } catch (err) { if (err.name !== 'AbortError') alert('Не удалось открыть контакты: ' + err.message); }
+  }
+
+  function syncCrmPhoneFields() {
+    const p2Val = document.getElementById('crmPhone2').value.trim(), p3Val = document.getElementById('crmPhone3').value.trim();
+    const g2 = document.getElementById('crmPhone2Group'), g3 = document.getElementById('crmPhone3Group'), btn = document.getElementById('addPhoneMoreBtn');
+    if (p3Val) { g2.style.display = 'flex'; g3.style.display = 'flex'; }
+    else if (p2Val) { g2.style.display = 'flex'; g3.style.display = 'none'; }
+    else { g2.style.display = 'none'; g3.style.display = 'none'; }
+    if (btn) btn.style.display = (g2.style.display === 'flex' && g3.style.display === 'flex') ? 'none' : 'inline-block';
+  }
+
+  function addNextCrmPhone() {
+    const g2 = document.getElementById('crmPhone2Group'), g3 = document.getElementById('crmPhone3Group'), btn = document.getElementById('addPhoneMoreBtn');
+    if (g2.style.display === 'none') { g2.style.display = 'flex'; document.getElementById('crmPhone2').focus(); }
+    else if (g3.style.display === 'none') { g3.style.display = 'flex'; document.getElementById('crmPhone3').focus(); }
+    if (btn && g2.style.display === 'flex' && g3.style.display === 'flex') btn.style.display = 'none';
+  }
+
+  function openCrmModal(id) {
+    const c = id ? db.crmClients.find(x => x.id === id) : null;
+    document.getElementById('crmModalTitle').textContent = c ? 'Редактировать клиента' : 'Новый клиент';
+    document.getElementById('crmEditId').value = c ? c.id : '';
+    document.getElementById('crmName').value = c ? c.name : '';
+    document.getElementById('crmPhone').value = c ? (c.phone || '') : '';
+    document.getElementById('crmPhone2').value = c ? (c.phone2 || '') : '';
+    document.getElementById('crmPhone3').value = c ? (c.phone3 || '') : '';
+    syncCrmPhoneFields();
+    document.getElementById('crmNote').value = c ? (c.note || '') : '';
+    const toOn = Boolean(c && c.toEnabled);
+    document.getElementById('crmToEnabled').checked = toOn;
+    const period = (c && c.toPeriod) ? Number(c.toPeriod) : 6;
+    document.getElementById('crmToPeriod').value = String(period);
+    [6, 12].forEach(m => { const b = document.getElementById('toBtn' + m); if (b) b.classList.toggle('active', m === period); });
+    document.getElementById('crmToNextDate').value = (c && c.toNextDate) ? c.toNextDate : '';
+    toggleCrmToFields(); openModal('crmModal');
+  }
+
+  function formatByPhoneInput(inp) {
+    let digits = String(inp.value || '').replace(/\D/g, '');
+    if (!digits) { inp.value = ''; return; }
+    if (digits.startsWith('80') && digits.length >= 2) digits = '375' + digits.slice(2);
+    else if (/^(29|33|44|25|17)/.test(digits)) digits = '375' + digits;
+    digits = digits.slice(0, 12);
+    let res = '+' + digits.slice(0, 3);
+    if (digits.length > 3) res += ' ' + digits.slice(3, 5);
+    if (digits.length > 5) res += ' ' + digits.slice(5, 8);
+    if (digits.length > 8) res += ' ' + digits.slice(8, 10);
+    if (digits.length > 10) res += ' ' + digits.slice(10, 12);
+    inp.value = res;
+  }
+
+  function saveCrmClient() {
+    const id = document.getElementById('crmEditId').value, name = document.getElementById('crmName').value.trim();
+    const phone = document.getElementById('crmPhone').value.trim(), phone2 = document.getElementById('crmPhone2').value.trim(), phone3 = document.getElementById('crmPhone3').value.trim();
+    const note = document.getElementById('crmNote').value.trim(), toEnabled = document.getElementById('crmToEnabled').checked;
+    const toPeriod = parseInt(document.getElementById('crmToPeriod').value, 10) || 6, toNextDate = toEnabled ? document.getElementById('crmToNextDate').value : '';
+    if (!name) return alert('Введите имя клиента или адрес объекта');
+    for (const p of [{ id: 'crmPhone', val: phone, label: 'основной телефон' }, { id: 'crmPhone2', val: phone2, label: 'второй телефон' }, { id: 'crmPhone3', val: phone3, label: 'третий телефон' }]) {
+      const el = document.getElementById(p.id); if (el) el.style.borderColor = '';
+      if (p.val && p.val.replace(/\D/g, '').length !== 12) {
+        if (el) { el.style.borderColor = 'var(--red)'; el.focus(); }
+        return alert(`Проверьте ${p.label}: номер должен содержать 12 цифр в формате +375 00 000 00 00.`);
+      }
+    }
+    if (id) {
+      const c = db.crmClients.find(x => x.id === id);
+      if (c) { c.name = name; c.phone = phone; c.phone2 = phone2; c.phone3 = phone3; c.note = note; c.toEnabled = toEnabled; c.toPeriod = toPeriod; c.toNextDate = toNextDate; }
+    } else {
+      if (!db.crmClients) db.crmClients = [];
+      db.crmClients.push({ id: 'crm_' + Date.now(), name, phone, phone2, phone3, note, toEnabled, toPeriod, toNextDate });
+    }
+    saveDB(); closeModal('crmModal'); renderAll();
+  }
+
+  function deleteCrmClient(id) {
+    const c = db.crmClients.find(x => x.id === id);
+    if (!c || !confirm(`Удалить «${c.name}» из базы клиентов?`)) return;
+    db.crmClients = db.crmClients.filter(x => x.id !== id);
+    closeModal('crmDetailModal');
+    saveDB(); renderAll();
+  }
+
+  function createProjectFromCrm(id) {
+    const c = db.crmClients.find(x => x.id === id);
+    if (!c) return;
+    closeModal('crmDetailModal');
+    switchTab('clients');
+    openClientModal(c.name);
+    document.getElementById('clientWorkNote').value = c.note || '';
+  }
+
+  function sendCrmReminder(id) {
+    const c = db.crmClients.find(x => x.id === id);
+    if (!c) return;
+    const text = 'Здравствуйте, ' + c.name + '! Подошёл срок планового ТО' + (c.note ? ' (' + c.note + ')' : '') + '. Подскажите, когда удобно согласовать визит?';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => alert('Текст напоминания скопирован! Вставьте его в Viber или Telegram:\n\n' + text)).catch(() => prompt('Скопируйте текст:', text));
+    } else {
+      prompt('Скопируйте текст:', text);
+    }
+    if (c.toEnabled && confirm('Перенести следующее ТО на ' + (c.toPeriod || 6) + ' мес. вперёд?')) {
+      const base = c.toNextDate ? new Date(c.toNextDate) : new Date();
+      base.setMonth(base.getMonth() + (c.toPeriod || 6));
+      c.toNextDate = base.toISOString().slice(0, 10);
+      saveDB(); renderAll();
+    }
+  }
+
+  function renderCrm() {
+    const box = document.getElementById('crmListContainer');
+    if (!box) return;
+    const q = (document.getElementById('crmSearchInput')?.value || '').trim().toLowerCase();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const list = db.crmClients
+      .filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q) || (c.note || '').toLowerCase().includes(q))
+      .sort((a, b) => ((b.toEnabled && b.toNextDate && b.toNextDate <= todayStr) ? 1 : 0) - ((a.toEnabled && a.toNextDate && a.toNextDate <= todayStr) ? 1 : 0));
+
+    if (list.length === 0) {
+      box.innerHTML = `<div class="empty-hint">${q ? 'По запросу ничего не найдено' : 'База клиентов пуста. Нажмите «+ Клиент» или создайте заказ во вкладке «Проекты».'}</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map(c => {
+      let toBadge = '';
+      if (c.toEnabled && c.toNextDate) {
+        const isDue = c.toNextDate <= todayStr;
+        toBadge = isDue
+          ? `<span style="display:inline-flex; align-items:center; gap:4px; background:#fef2f2; color:var(--red); border:1px solid #fecaca; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700;">${iconSvg('clock', 12, 2.4)} Пора ТО (${fmtDayMonth(c.toNextDate)})</span>`
+          : `<span style="display:inline-flex; align-items:center; gap:4px; background:#fff7ed; color:var(--primary); border:1px solid #fed7aa; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700;">${iconSvg('clock', 12, 2.2)} ТО: ${fmtDayMonth(c.toNextDate)}</span>`;
+      }
+      const subLine = Array.of(c.phone, c.phone2, c.phone3, c.note).filter(Boolean).join(' • ');
+      return `<div class="cat-group"><div class="cat-header" onclick="openCrmDetail('${c.id}')"><div style="flex:1; padding-right:8px;"><div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><strong>${c.name}</strong>${toBadge}</div><div class="tx-meta">${subLine}</div></div></div></div>`;
+    }).join('');
+
+    if (activeCrmDetailId && document.getElementById('crmDetailModal')?.classList.contains('open')) {
+      renderCrmDetailContent(activeCrmDetailId);
+    }
+  }
+
+  function openCrmDetail(id) {
+    activeCrmDetailId = id;
+    renderCrmDetailContent(id);
+    openModal('crmDetailModal');
+  }
+
+  function renderCrmDetailContent(id) {
+    const c = db.crmClients.find(x => x.id === id);
+    if (!c) return closeModal('crmDetailModal');
+    document.getElementById('crmDetailTitle').textContent = c.name;
+
+    const buildCommRow = (rawPhone, labelSuffix = '') => {
+      const cleanTel = (rawPhone || '').replace(/[^+\d]/g, '');
+      if (!cleanTel) return '';
+      const digitsOnly = cleanTel.replace(/\D/g, '');
+      return `<div class="action-tiles"><a href="tel:${cleanTel}" class="action-tile call">${iconSvg('call', 18)}<span>Позвонить${labelSuffix}</span></a><a href="viber://chat?number=${encodeURIComponent(cleanTel)}" class="action-tile" style="background:#f5f3ff; border-color:#ddd6fe; color:#7c3aed;">${iconSvg('send', 18)}<span>Viber${labelSuffix}</span></a><a href="https://t.me/+${digitsOnly}" target="_blank" class="action-tile" style="background:#f0f9ff; border-color:#bae6fd; color:#0284c7;">${iconSvg('send', 18)}<span>Telegram${labelSuffix}</span></a></div>`;
+    };
+
+    const phonesList = Array.of(c.phone, c.phone2, c.phone3).filter(p => (p || '').replace(/[^+\d]/g, ''));
+    const commTiles = phonesList.length > 0 ? phonesList.map((ph, idx) => buildCommRow(ph, phonesList.length > 1 ? ' ' + (idx + 1) : '')).join('') : '<div class="tx-meta">Телефон не указан</div>';
+    const remindBtn = c.toEnabled ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"><button class="btn-outline" style="padding:10px 6px; font-size:12px; border-color:#fed7aa; color:var(--primary);" onclick="addCrmToPhoneCalendar('${c.id}')">${iconSvg('clock', 15)} <span>В календарь тел.</span></button><button class="btn-outline" style="padding:10px 6px; font-size:12px; border-color:#bbf7d0; color:var(--green);" onclick="sendCrmReminder('${c.id}')">${iconSvg('send', 15)} <span>Напомнить клиенту</span></button></div>` : '';
+
+    const proj = db.clients.find(p => p.name.toLowerCase() === c.name.toLowerCase());
+    const pastWorks = proj ? proj.history.filter(h => h.type === 'work') : Array.of();
+    const pastMats = proj ? proj.history.filter(h => h.type === 'material') : Array.of();
+
+    const worksHtml = pastWorks.length > 0
+      ? pastWorks.slice().reverse().map(h => `<div class="tx-item" style="padding:8px 10px;"><span style="flex:1; padding-right:6px;">${h.desc}</span><span class="tx-meta" style="white-space:nowrap;">${fmtDayMonth(h.date)}</span></div>`).join('')
+      : '<div class="tx-meta">Обращений по работам пока не было</div>';
+
+    const matsHtml = pastMats.length > 0
+      ? pastMats.slice().reverse().map(h => {
+          const who = h.buyer === 'client' ? 'Закупка клиента' : 'Закупка мастера';
+          return `<div class="tx-item" style="padding:8px 10px;"><div style="flex:1; padding-right:6px;"><div>${h.desc.replace(/\s*\(Закупка.*?\)$/, '')}</div><div class="tx-meta">${fmtDayMonth(h.date)} • <b>${who}</b></div></div></div>`;
+        }).join('')
+      : '<div class="tx-meta">Установленных материалов нет</div>';
+
+    document.getElementById('crmDetailBody').innerHTML = `
+      ${c.note ? `<div style="background:var(--bg); padding:10px 12px; border-radius:12px; font-size:13px;"><b>Паспорт объекта:</b> ${c.note}</div>` : ''}
+      ${commTiles}
+      ${remindBtn}
+      <div class="action-tiles">
+        <button class="action-tile" style="background:#fff7ed; border-color:#fed7aa; color:var(--primary);" onclick="createProjectFromCrm('${c.id}')">${iconSvg('plus', 18)}<span>+ Запись / Проект</span></button>
+        <button class="action-tile" onclick="openCrmModal('${c.id}')">${iconSvg('edit', 18)}<span>Изменить</span></button>
+        <button class="action-tile danger" onclick="deleteCrmClient('${c.id}')">${iconSvg('trash', 18)}<span>Удалить</span></button>
+      </div>
+      <div style="font-size:12px; font-weight:700; color:var(--text-sec); margin-top:4px;">ИСТОРИЯ ОБРАЩЕНИЙ (${pastWorks.length})</div>
+      <div style="display:flex; flex-direction:column; gap:5px;">${worksHtml}</div>
+      <div style="font-size:12px; font-weight:700; color:var(--text-sec); margin-top:6px;">УСТАНОВЛЕННЫЕ МАТЕРИАЛЫ (${pastMats.length})</div>
+      <div style="display:flex; flex-direction:column; gap:5px;">${matsHtml}</div>
+    `;
+  }
+
+  function renderAll() {
+    applyModuleTabs();
+    populateAccountSelect('accountFilter', false);
+    renderCash();
+    renderCrm();
+    renderTasks();
+    renderClients();
+    renderStock();
+    renderReports();
+  }
+  renderAll();
+
+  const APP_VERSION = '1.0.0';
+  const verEl = document.getElementById('appVersionLabel');
+  if (verEl) verEl.textContent = 'Версия: ' + APP_VERSION;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  async function checkAndUpdateApp() {
+    if (!('serviceWorker' in navigator)) {
+      window.location.reload(true);
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      alert('Кэш обновлён! Сейчас загрузится свежая версия (вся ваша база данных сохранена).');
+      window.location.reload(true);
+    } catch (e) {
+      window.location.reload(true);
+    }
+  }
+</script>
+</body>
+</html>
