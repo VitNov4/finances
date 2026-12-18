@@ -955,11 +955,12 @@
     <div class="form-group">
       <label>Имя клиента / Объект (вручную или из базы)</label>
       <div style="display:flex; gap:8px; align-items:stretch;">
-        <input type="text" id="clientNameInput" class="form-control" style="flex:1;" placeholder="Имя клиента или адрес...">
+        <input type="text" id="clientNameInput" class="form-control" style="flex:1;" placeholder="Имя клиента или адрес..." oninput="syncWorkPartnerFromName(this.value)">
         <button type="button" class="icon-btn" style="width:48px; height:auto; background:var(--surface); border:1.5px solid var(--primary); color:var(--primary);" title="Выбрать клиента из базы" onclick="openCustomPickerModal('clientNameInput')">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/></svg>
         </button>
       </div>
+      <div id="clientWorkAddrHint" class="tx-meta" style="display:none; padding:0 4px;"></div>
     </div>
     <div class="form-group">
       <label>Описание работ (название заказа)</label>
@@ -1316,8 +1317,44 @@
         </button>
       </div>
     </div>
-    <label class="switch-row" style="cursor:pointer;"><span style="display:inline-flex; align-items:center; gap:8px;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>Клиент от партнёра</span><input type="checkbox" id="crmIsPartner" style="width:20px; height:20px; accent-color:var(--primary);" onchange="document.getElementById('crmPartnerNameGroup').style.display=this.checked?'flex':'none'"></label>
-    <div class="form-group" id="crmPartnerNameGroup" style="display:none;"><label>Имя партнёра (необязательно)</label><input type="text" id="crmPartnerName" class="form-control" placeholder="Напр. Алексей (менеджер)"></div>
+    <div class="form-group">
+      <label>От кого пришёл клиент</label>
+      <input type="hidden" id="crmSourceType" value="none">
+      <div class="chip-row">
+        <button type="button" class="choice-chip active" data-src="none" onclick="setCrmSourceType('none')">Не указано</button>
+        <button type="button" class="choice-chip" data-src="ad" onclick="setCrmSourceType('ad')">Реклама</button>
+        <button type="button" class="choice-chip" data-src="client" onclick="setCrmSourceType('client')">От клиента</button>
+        <button type="button" class="choice-chip" data-src="partner" onclick="setCrmSourceType('partner')">От партнёра</button>
+        <button type="button" class="choice-chip" data-src="friend" onclick="setCrmSourceType('friend')">От друга</button>
+      </div>
+    </div>
+    <div class="form-group" id="crmSrcAdGroup" style="display:none;">
+      <label>Источник рекламы</label>
+      <input type="text" id="crmSrcAdText" class="form-control" placeholder="Напр. Instagram, Куфар, Google...">
+    </div>
+    <div class="form-group" id="crmSrcClientGroup" style="display:none;">
+      <label>Кто порекомендовал (вручную или из базы)</label>
+      <div style="display:flex; gap:8px; align-items:stretch;">
+        <input type="text" id="crmSrcClientName" class="form-control" style="flex:1;" placeholder="Имя клиента...">
+        <button type="button" class="icon-btn" style="width:48px; height:auto; background:var(--surface); border:1.5px solid var(--primary); color:var(--primary);" title="Выбрать клиента из базы" onclick="openCustomPickerModal('crmSrcClientName')">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="crmPartnerNameGroup" style="display:none; flex-direction:column; gap:8px; background:var(--bg); padding:10px; border-radius:14px;">
+      <div class="form-group"><label>Имя партнёра</label><input type="text" id="crmPartnerName" class="form-control" style="background:var(--surface);" placeholder="Напр. Алексей (менеджер)"></div>
+      <label class="switch-row" style="padding:9px 12px; background:var(--surface); cursor:pointer;"><span>Комиссия</span><input type="checkbox" id="crmPartnerHasComm" style="width:20px; height:20px; accent-color:var(--primary);" onchange="toggleCrmPartnerComm()"></label>
+      <div id="crmPartnerRuleBox" style="display:none; grid-template-columns:1fr 1fr; gap:6px;">
+        <div class="form-group"><label>От суммы (BYN)</label><input type="text" inputmode="decimal" id="crmPartMin" class="form-control" style="background:var(--surface); padding:9px 10px;" value="130"></div>
+        <div class="form-group"><label>Фикс (BYN)</label><input type="text" inputmode="decimal" id="crmPartFix" class="form-control" style="background:var(--surface); padding:9px 10px;" value="30"></div>
+        <div class="form-group"><label>От суммы для % (BYN)</label><input type="text" inputmode="decimal" id="crmPartPctFrom" class="form-control" style="background:var(--surface); padding:9px 10px;" value="300"></div>
+        <div class="form-group"><label>Ставка (%)</label><input type="text" inputmode="decimal" id="crmPartPct" class="form-control" style="background:var(--surface); padding:9px 10px;" value="10"></div>
+      </div>
+    </div>
+    <div class="form-group" id="crmSrcFriendGroup" style="display:none;">
+      <label>Комментарий (от какого друга)</label>
+      <input type="text" id="crmSrcFriendNote" class="form-control" placeholder="Напр. Серёга с гаражей...">
+    </div>
     <label class="switch-row" style="cursor:pointer;"><span>Регулярное ТО (напоминание)</span><input type="checkbox" id="crmToEnabled" style="width:20px; height:20px; accent-color:var(--primary);" onchange="toggleCrmToFields()"></label>
     <div id="crmToFields" style="display:none; flex-direction:column; gap:8px; background:var(--bg); padding:12px; border-radius:14px;">
       <label style="font-size:12px; font-weight:700; color:var(--text-sec);">Интервал ТО</label>
@@ -2130,7 +2167,8 @@
     if (el.tagName !== 'SELECT') {
       const cur = list.find(a => a.id === el.value) || (elId === 'accountFilter' ? null : list[0]);
       el.value = cur ? cur.id : (elId === 'accountFilter' ? 'all' : '');
-      const btnMap = { accountFilter: 'leftAccFilterBtn', txAccountTo: 'txAccToPickBtn', scanAccount: 'scanAccPickBtn', woAccountSelect: 'woAccPickBtn' };
+      const btnMap = { accountFilter: 'leftAccFilterBtn', txAccountTo: 'txAccToPickBtn', txClient: 'txClientPickBtn', scanAccount: 'scanAccPickBtn', woClientSelect: 'woClientPickBtn', woOrderSelect: 'woOrderPickBtn', woAccountSelect: 'woAccPickBtn', editAccCurrency: 'editAccCurPickBtn', taskClientSelect: 'taskClientPickBtn', qlClientSelect: 'qlClientPickBtn', qlOrderSelect: 'qlOrderPickBtn', qlAccountSelect: 'qlAccPickBtn', advClientSelect: 'advClientPickBtn', advOrderSelect: 'advOrderPickBtn' };
+
       const btn = btnMap[elId] ? document.getElementById(btnMap[elId]) : null;
       if (btn) btn.innerHTML = `<span>${escHtml(cur ? `${cur.name} (${cur.currency})` : 'Все операционные счета')}</span>`;
       return;
@@ -3195,11 +3233,26 @@
     qlManualLines = [];
     saveDB(); closeModal('quickLotModal'); renderAll();
   }
-  function calcPartnerRuleCommission(workAmt) {
+  const DEFAULT_PARTNER_RULE = { min: 130, fix: 30, pctFrom: 300, pct: 10 };
+  function getPartnerRuleForCrm(crm) {
+    const r = crm?.partnerRule;
+    if (!r || typeof r !== 'object') return { ...DEFAULT_PARTNER_RULE };
+    return {
+      min: Number(r.min ?? DEFAULT_PARTNER_RULE.min),
+      fix: Number(r.fix ?? DEFAULT_PARTNER_RULE.fix),
+      pctFrom: Number(r.pctFrom ?? DEFAULT_PARTNER_RULE.pctFrom),
+      pct: Number(r.pct ?? DEFAULT_PARTNER_RULE.pct)
+    };
+  }
+  function calcPartnerRuleCommission(workAmt, clientName = '') {
+    const targetName = String(clientName || document.getElementById('clientNameInput')?.value || '').trim().toLowerCase();
+    const crm = targetName ? (db.crmClients || []).find(c => String(c.name || '').trim().toLowerCase() === targetName) : null;
+    if (crm && crm.isPartner && crm.partnerTerms === 'free') return 0;
+    const rule = getPartnerRuleForCrm(crm);
     const a = Number(workAmt || 0);
-    if (a < 130) return 0;
-    if (a < 300) return 30;
-    return Number((a * 0.10).toFixed(2));
+    if (a < rule.min) return 0;
+    if (a < rule.pctFrom) return Number(rule.fix.toFixed(2));
+    return Number((a * (rule.pct / 100)).toFixed(2));
   }
   function toggleWorkPartnerBox() {
     const on = document.getElementById('workPartnerEnabled')?.checked;
@@ -3217,12 +3270,18 @@
   }
   function syncWorkPartnerFromName(name) {
     const crm = (db.crmClients || []).find(c => String(c.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase());
+    const addrEl = document.getElementById('clientWorkAddrHint');
+    if (addrEl) {
+      const addr = (crm?.address || '').trim();
+      addrEl.style.display = addr ? 'block' : 'none';
+      addrEl.textContent = addr ? 'Адрес: ' + addr : '';
+    }
     const chk = document.getElementById('workPartnerEnabled');
     const pNameInp = document.getElementById('workPartnerName');
     const commInp = document.getElementById('workPartnerComm');
     if (!chk || !commInp) return;
     commInp.dataset.manual = '0';
-    chk.checked = Boolean(crm && crm.isPartner);
+    chk.checked = Boolean(crm && crm.isPartner && crm.partnerTerms !== 'free');
     if (pNameInp) pNameInp.value = crm?.partnerName || '';
     toggleWorkPartnerBox();
   }
@@ -3305,7 +3364,9 @@
       let rightBadge = `<span class="val-green" style="white-space:nowrap; font-weight:800;">🟢 ${fmt(st.completedSum)}</span>`;
       if (st.zone === 'orange') rightBadge = `<span class="val-orange" style="white-space:nowrap; font-weight:800;">🟠 Аванс: ${fmt(st.diffAmt)}</span>`;
       if (st.zone === 'red') rightBadge = `<span class="val-red" style="white-space:nowrap; font-weight:800;">🔴 Долг: ${fmt(st.diffAmt)}</span>`;
-      return `<div class="cat-group"><div class="cat-header" onclick="openProjectDetail('${c.id}')"><div style="flex:1; padding-right:8px;"><div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><strong class="cat-title">${c.name}</strong>${activeBadge}${partnerBadge}</div></div><div>${rightBadge}</div></div></div>`;
+      const crmRec = (db.crmClients || []).find(x => String(x.name || '').trim().toLowerCase() === String(c.name || '').trim().toLowerCase());
+      const addrHtml = (crmRec?.address || '').trim() ? `<div class="tx-meta" style="color:var(--text); opacity:0.85;">${escHtml(crmRec.address.trim())}</div>` : '';
+      return `<div class="cat-group"><div class="cat-header" onclick="openProjectDetail('${c.id}')"><div style="flex:1; padding-right:8px;"><div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><strong class="cat-title">${escHtml(c.name)}</strong>${activeBadge}${partnerBadge}</div>${addrHtml}</div><div>${rightBadge}</div></div></div>`;
     }).join('');
     if (activeProjectModalId && document.getElementById('projectDetailModal')?.classList.contains('open')) renderProjectDetailContent(activeProjectModalId);
   }
@@ -3319,7 +3380,8 @@
     if (!c) return closeModal('projectDetailModal');
     const crm = (db.crmClients || []).find(x => x.name.toLowerCase() === c.name.toLowerCase());
     const cleanTel = (crm?.phone || '').replace(/[^+\d]/g, '');
-    document.getElementById('projectDetailTitle').innerHTML = `<span>${c.name}</span><span style="display:inline-flex; gap:6px;">${cleanTel ? `<a href="tel:${cleanTel}" class="icon-btn" style="background:var(--tint-green); color:var(--green);" title="Позвонить клиенту">${iconSvg('call', 18)}</a>` : ''}<button type="button" class="icon-btn" style="background:var(--tint-orange); color:var(--primary);" title="Отправить карточку расчёта PNG" onclick="openShareCardModal('${c.id}', '')">${iconSvg('share', 18)}</button></span>`;
+    const projAddr = (crm?.address || '').trim();
+    document.getElementById('projectDetailTitle').innerHTML = `<span style="display:flex; flex-direction:column; min-width:0; line-height:1.2;"><span>${escHtml(c.name)}</span>${projAddr ? `<span style="font-size:12px; font-weight:600; color:var(--text-sec); margin-top:2px;">${escHtml(projAddr)}</span>` : ''}</span><span style="display:inline-flex; gap:6px; flex-shrink:0;">${cleanTel ? `<a href="tel:${cleanTel}" onclick="event.preventDefault(); window.location.href='tel:${cleanTel}';" class="icon-btn" style="background:var(--tint-green); color:var(--green);" title="Позвонить клиенту">${iconSvg('call', 18)}</a>` : ''}<button type="button" class="icon-btn" style="background:var(--tint-orange); color:var(--primary);" title="Отправить карточку расчёта PNG" onclick="openShareCardModal('${c.id}', '')">${iconSvg('share', 18)}</button></span>`;
     const works = c.history.filter(h => h.type === 'work');
     const materials = c.history.filter(h => h.type === 'material');
     const payments = c.history.filter(h => h.type === 'payment' || h.amount < 0);
@@ -3483,7 +3545,8 @@
     if (!chk || !chk.checked || !cInp) return;
     if (!force && cInp.dataset.manual === '1') return;
     const amt = parseFloat(document.getElementById('ehAmount')?.value) || 0;
-    cInp.value = calcPartnerRuleCommission(amt).toFixed(2);
+    const ehCl = (db.clients || []).find(c => c.id === document.getElementById('ehClientId')?.value);
+    cInp.value = calcPartnerRuleCommission(amt, ehCl?.name || '').toFixed(2);
   }
   function toggleWorkOrderStatus(clientId, workId) {
     const client = db.clients.find(c => c.id === clientId);
@@ -4781,17 +4844,20 @@
   }
   async function pickContactFromPhone() {
     showCrmContactErr('');
-    if (!('contacts' in navigator && 'ContactsManager' in window)) {
-      return showCrmContactErr('Contact Picker недоступен в этой оболочке (TWA/WebView). Используйте «Файл контакта (.vcf)» или «Из буфера обмена».');
+    if ('contacts' in navigator && 'ContactsManager' in window) {
+      try {
+        const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (!contacts || contacts.length === 0) return;
+        applyPickedContactFields(contacts[0].name?.[0] || '', contacts[0].tel || []);
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
     }
-    try {
-      const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
-      if (!contacts || contacts.length === 0) return;
-      applyPickedContactFields(contacts[0].name?.[0] || '', contacts[0].tel || []);
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-      const reason = [err?.name, err?.message].filter(Boolean).join(': ') || 'отказ браузера или TWA';
-      showCrmContactErr('Не удалось открыть контакты (' + reason + '). Поделитесь контактом как .vcf или вставьте из буфера.');
+    const vcfInput = document.getElementById('crmVcfInput');
+    if (vcfInput) {
+      showVoiceToast('Выберите файл контакта (.vcf)');
+      vcfInput.click();
     }
   }
   function decodeVcfValue(val, params) {
@@ -4837,9 +4903,7 @@
     let txt = '';
     try {
       if (navigator.clipboard?.readText) txt = await navigator.clipboard.readText();
-    } catch (err) {
-      showCrmContactErr('Буфер обмена заблокирован (' + (err?.name || 'нет доступа') + '). Вставьте текст в окно ниже.');
-    }
+    } catch {}
     if (!txt) txt = prompt('Вставьте имя и/или номер телефона клиента:', '') || '';
     txt = txt.trim();
     if (!txt) return;
@@ -4874,10 +4938,20 @@
     syncCrmPhoneFields();
     document.getElementById('crmAddress').value = c ? (c.address || '') : '';
     document.getElementById('crmNote').value = c ? (c.note || '') : '';
-    const isPart = Boolean(c && c.isPartner);
-    document.getElementById('crmIsPartner').checked = isPart;
-    document.getElementById('crmPartnerNameGroup').style.display = isPart ? 'flex' : 'none';
+    const srcType = (c && c.sourceType) ? c.sourceType : (c && c.isPartner ? 'partner' : 'none');
+    document.getElementById('crmSrcAdText').value = c ? (c.sourceAd || '') : '';
+    document.getElementById('crmSrcClientName').value = c ? (c.sourceClientName || '') : '';
     document.getElementById('crmPartnerName').value = c ? (c.partnerName || '') : '';
+    const pRule = getPartnerRuleForCrm(c);
+    document.getElementById('crmPartMin').value = String(pRule.min);
+    document.getElementById('crmPartFix').value = String(pRule.fix);
+    document.getElementById('crmPartPctFrom').value = String(pRule.pctFrom);
+    document.getElementById('crmPartPct').value = String(pRule.pct);
+    const commChk = document.getElementById('crmPartnerHasComm');
+    if (commChk) commChk.checked = Boolean(c && c.partnerTerms === 'rule');
+    toggleCrmPartnerComm();
+    document.getElementById('crmSrcFriendNote').value = c ? (c.sourceFriend || '') : '';
+    setCrmSourceType(srcType);
     const toOn = Boolean(c && c.toEnabled);
     document.getElementById('crmToEnabled').checked = toOn;
     const period = (c && c.toPeriod !== undefined) ? Number(c.toPeriod) : 6;
@@ -4899,12 +4973,37 @@
     if (digits.length > 10) res += ' ' + digits.slice(10, 12);
     inp.value = res;
   }
+  function setCrmSourceType(type) {
+    document.getElementById('crmSourceType').value = type;
+    document.querySelectorAll('[data-src]').forEach(b => b.classList.toggle('active', b.getAttribute('data-src') === type));
+    document.getElementById('crmSrcAdGroup').style.display = type === 'ad' ? 'flex' : 'none';
+    document.getElementById('crmSrcClientGroup').style.display = type === 'client' ? 'flex' : 'none';
+    document.getElementById('crmPartnerNameGroup').style.display = type === 'partner' ? 'flex' : 'none';
+    document.getElementById('crmSrcFriendGroup').style.display = type === 'friend' ? 'flex' : 'none';
+  }
+  function toggleCrmPartnerComm() {
+    const on = Boolean(document.getElementById('crmPartnerHasComm')?.checked);
+    const rb = document.getElementById('crmPartnerRuleBox');
+    if (rb) rb.style.display = on ? 'grid' : 'none';
+  }
   function saveCrmClient() {
     const id = document.getElementById('crmEditId').value, name = document.getElementById('crmName').value.trim();
     const phone = document.getElementById('crmPhone').value.trim(), phone2 = document.getElementById('crmPhone2').value.trim(), phone3 = document.getElementById('crmPhone3').value.trim();
     const address = document.getElementById('crmAddress').value.trim(), note = document.getElementById('crmNote').value.trim();
-    const isPartner = document.getElementById('crmIsPartner').checked;
+    const sourceType = document.getElementById('crmSourceType').value || 'none';
+    const sourceAd = sourceType === 'ad' ? document.getElementById('crmSrcAdText').value.trim() : '';
+    const sourceClientName = sourceType === 'client' ? document.getElementById('crmSrcClientName').value.trim() : '';
+    const isPartner = sourceType === 'partner';
     const partnerName = isPartner ? document.getElementById('crmPartnerName').value.trim() : '';
+    const partnerTerms = (isPartner && document.getElementById('crmPartnerHasComm')?.checked) ? 'rule' : 'free';
+    const readRuleNum = (elId, def) => {
+      const v = parseFloat(document.getElementById(elId)?.value);
+      return isNaN(v) || v < 0 ? def : v;
+    };
+    const partnerRule = (isPartner && partnerTerms === 'rule')
+      ? { min: readRuleNum('crmPartMin', 130), fix: readRuleNum('crmPartFix', 30), pctFrom: readRuleNum('crmPartPctFrom', 300), pct: readRuleNum('crmPartPct', 10) }
+      : null;
+    const sourceFriend = sourceType === 'friend' ? document.getElementById('crmSrcFriendNote').value.trim() : '';
     const toEnabled = document.getElementById('crmToEnabled').checked;
     const parsedPeriod = parseInt(document.getElementById('crmToPeriod').value, 10);
     const toPeriod = Number.isNaN(parsedPeriod) ? 6 : parsedPeriod;
@@ -4922,15 +5021,16 @@
       const c = db.crmClients.find(x => x.id === id);
       if (c) {
         const oldLow = String(c.name || '').trim().toLowerCase();
-        c.name = name; c.phone = phone; c.phone2 = phone2; c.phone3 = phone3; c.address = address; c.note = note; c.isPartner = isPartner; c.partnerName = partnerName; c.toEnabled = toEnabled; c.toPeriod = toPeriod; c.toLastDate = toLastDate; c.toNextDate = toNextDate;
+        c.name = name; c.phone = phone; c.phone2 = phone2; c.phone3 = phone3; c.address = address; c.note = note; c.sourceType = sourceType; c.sourceAd = sourceAd; c.sourceClientName = sourceClientName; c.isPartner = isPartner; c.partnerName = partnerName; c.partnerTerms = partnerTerms; c.partnerRule = partnerRule; c.sourceFriend = sourceFriend; c.toEnabled = toEnabled; c.toPeriod = toPeriod; c.toLastDate = toLastDate; c.toNextDate = toNextDate;
         if (oldLow && oldLow !== name.toLowerCase()) {
           (db.clients || []).forEach(p => { if (String(p.name || '').trim().toLowerCase() === oldLow) p.name = name; });
           (db.tasks || []).forEach(t => { if (String(t.clientName || '').trim().toLowerCase() === oldLow) t.clientName = name; });
+          (db.crmClients || []).forEach(x => { if (String(x.sourceClientName || '').trim().toLowerCase() === oldLow) x.sourceClientName = name; });
         }
       }
     } else {
       if (!db.crmClients) db.crmClients = [];
-      db.crmClients.push({ id: 'crm_' + Date.now(), name, phone, phone2, phone3, address, note, isPartner, partnerName, toEnabled, toPeriod, toLastDate, toNextDate });
+      db.crmClients.push({ id: 'crm_' + Date.now(), name, phone, phone2, phone3, address, note, sourceType, sourceAd, sourceClientName, isPartner, partnerName, partnerTerms, partnerRule, sourceFriend, toEnabled, toPeriod, toLastDate, toNextDate });
     }
     saveDB(); closeModal('crmModal'); renderAll();
   }
@@ -5866,7 +5966,7 @@
   function openCustomPickerModal(targetId) {
     pickerTargetId = targetId;
     document.getElementById('pickerSearchInput').value = '';
-    const titles = { accountFilter: 'Счёт главного экрана', txAccountTo: 'На счёт (зачисление)', txClient: 'Привязать к проекту', scanAccount: 'Счёт списания', woClientSelect: 'Клиент / Проект', woOrderSelect: 'Привязка к заказу', woAccountSelect: 'Счёт зачисления дельты', editAccCurrency: 'Валюта счёта', taskClientSelect: 'Клиент / Объект', clientNameInput: 'Выбор клиента из базы', qlClientSelect: 'Клиент / Проект', qlOrderSelect: 'Выбор заказа', qlStockItemId: 'Материал со склада', ehStockPick: 'Добавить со склада', qlAccountSelect: 'Счёт зачисления', advClientSelect: 'Клиент / Проект', advOrderSelect: 'Привязка к сделке' };
+    const titles = { crmSrcClientName: 'Кто порекомендовал', accountFilter: 'Счёт главного экрана', txAccountTo: 'На счёт (зачисление)', txClient: 'Привязать к проекту', scanAccount: 'Счёт списания', woClientSelect: 'Клиент / Проект', woOrderSelect: 'Привязка к заказу', woAccountSelect: 'Счёт зачисления дельты', editAccCurrency: 'Валюта счёта', taskClientSelect: 'Клиент / Объект', clientNameInput: 'Выбор клиента из базы', qlClientSelect: 'Клиент / Проект', qlOrderSelect: 'Выбор заказа', qlStockItemId: 'Материал со склада', ehStockPick: 'Добавить со склада', qlAccountSelect: 'Счёт зачисления', advClientSelect: 'Клиент / Проект', advOrderSelect: 'Привязка к сделке' };
     document.getElementById('pickerModalTitle').textContent = titles[targetId] || 'Выберите из списка';
     renderCustomPickerItems();
     openModal('customPickerModal');
@@ -5896,8 +5996,12 @@
       items = base.concat(db.clients.map(c => ({ val: c.id, label: c.name, fav: db.crmClients.some(x => x.name.toLowerCase() === c.name.toLowerCase() && x.isFav) })));
     } else {
       const favNames = new Set((db.crmClients || []).filter(x => x.isFav).map(x => x.name.toLowerCase()));
+      const addrByName = new Map((db.crmClients || []).map(x => [String(x.name || '').trim().toLowerCase(), String(x.address || '').trim()]));
       const all = [...new Set([...(db.crmClients || []).map(c => c.name), ...(db.clients || []).map(c => c.name)])];
-      items = (pickerTargetId === 'taskClientSelect' ? [{ val: '', label: '— Без клиента —', fav: false }] : []).concat(all.map(n => ({ val: n, label: n, fav: favNames.has(n.toLowerCase()) })));
+      items = (pickerTargetId === 'taskClientSelect' ? [{ val: '', label: '— Без клиента —', fav: false }] : []).concat(all.map(n => {
+        const ad = addrByName.get(String(n || '').trim().toLowerCase()) || '';
+        return { val: n, label: ad ? `${n} — ${ad}` : n, fav: favNames.has(n.toLowerCase()) };
+      }));
     }
     items = items.filter(i => !q || i.label.toLowerCase().includes(q)).sort((a, b) => Number(Boolean(b.fav)) - Number(Boolean(a.fav)));
     const listEl = document.getElementById('pickerItemsList');
@@ -6136,6 +6240,34 @@
       repHtml += `<div style="font-size:12px; font-weight:800; color:var(--text-sec); margin-top:2px;">РЕЙТИНГ КАТЕГОРИЙ ЗАТРАТ (нажмите для деталей)</div><div style="display:flex; flex-direction:column; gap:8px;">${expCards}</div>`;
     }
 
+    const srcCrm = (db.crmClients || []).filter(c => (c.sourceType && c.sourceType !== 'none') || c.isPartner);
+    if (srcCrm.length > 0) {
+      const cnt = { ad: 0, client: 0, partner: 0, friend: 0 };
+      const byRoot = new Map();
+      const addNode = (root, child) => {
+        if (!byRoot.has(root)) byRoot.set(root, []);
+        byRoot.get(root).push(child);
+      };
+      srcCrm.forEach(c => {
+        const st = c.sourceType || (c.isPartner ? 'partner' : 'none');
+        if (cnt[st] !== undefined) cnt[st]++;
+        if (st === 'client') addNode(c.sourceClientName || 'Клиент', c.name);
+        else if (st === 'partner') addNode((c.partnerName || 'Партнёр') + (c.partnerTerms === 'free' ? ' (без комиссии)' : ' (комиссия)'), c.name);
+        else if (st === 'ad') addNode('Реклама: ' + (c.sourceAd || 'без названия'), c.name);
+        else if (st === 'friend') addNode('От друга' + (c.sourceFriend ? ': ' + c.sourceFriend : ''), c.name);
+      });
+      const treeHtml = [...byRoot.entries()].map(([root, kids]) =>
+        `<div style="background:var(--surface); padding:8px 10px; border-radius:12px; border:1px solid var(--border); display:flex; flex-direction:column; gap:4px;">` +
+        `<div style="display:flex; justify-content:space-between; font-size:13px;"><strong>${escHtml(root)}</strong><span class="val-orange">${kids.length}</span></div>` +
+        `<div style="display:flex; flex-direction:column; gap:3px; padding-left:10px; border-left:2px solid var(--primary); font-size:12.5px; color:var(--text-sec);">` +
+        kids.map(k => `<div>↳ ${escHtml(k)}</div>`).join('') +
+        `</div></div>`
+      ).join('');
+      repHtml += `<div style="background:var(--bg); padding:12px; border-radius:14px; display:flex; flex-direction:column; gap:8px;">` +
+        `<div style="font-size:12px; font-weight:800; color:var(--text-sec);">СХЕМА САРАФАНА И ИСТОЧНИКОВ</div>` +
+        `<div class="balance-row" style="font-size:12.5px; flex-wrap:wrap;"><span>Клиенты: <b>${cnt.client}</b></span><span>Партнёры: <b>${cnt.partner}</b></span><span>Друзья: <b>${cnt.friend}</b></span><span>Реклама: <b>${cnt.ad}</b></span></div>` +
+        treeHtml + `</div>`;
+    }
     document.getElementById('reportsContainer').innerHTML = repHtml;
   }
 
