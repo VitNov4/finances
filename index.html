@@ -149,6 +149,16 @@
     .cat-items.open { display: flex; }
     .tx-item { display: flex; justify-content: space-between; align-items: center; font-size: 14px; background: var(--bg); padding: 10px 12px; border-radius: 14px; gap: 8px; }
     .tx-meta { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+    .tx-note-card { flex-direction: column; align-items: stretch; gap: 0; }
+    .tx-note-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; }
+    .tx-note-trigger { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .tx-right-meta { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .tx-note-expanded { display: none; width: 100%; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.45; white-space: normal; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .tx-note-expanded.is-open { display: block; }
+    .tx-note-acc { margin-top: 4px; font-size: 12px; color: var(--text-sec); }
+    .tx-item.tx-selected { background: var(--tint-orange); border: 1.5px solid var(--primary); }
+    .tx-select-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+    .tx-select-bar.open { display: flex; }
 
     .action-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
     .action-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text); text-decoration: none; cursor: pointer; }
@@ -190,6 +200,10 @@
     #txModal .amt-display { font-size: 24px; }
     #txModal .form-control { padding: 9px 12px; font-size: 14px; }
     #txCalcSection { flex: 0 0 auto; margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+    .tx-cam-hold-btn { position: relative; overflow: hidden; width: 100%; height: 46px; margin-top: 10px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+    .tx-cam-hold-btn::before { content: ""; position: absolute; inset: 0; background: var(--tint-orange); border-right: 2px solid var(--primary); transform: scaleX(0); transform-origin: left center; transition: transform 0.12s ease-out; pointer-events: none; opacity: 0; }
+    .tx-cam-hold-btn.holding::before { opacity: 1; transform: scaleX(1); transition: transform 1s linear; }
+    .tx-cam-hold-btn svg { position: relative; z-index: 1; }
     #customCalendarModal { background: rgba(15, 23, 42, 0.58); z-index: 999999; align-items: center; padding: 16px; }
     .calc-pad { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 62px); gap: 7px; flex: 0 0 auto; margin: 2px 0; }
     .calc-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; height: 62px; font-size: 24px; font-weight: 800; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: 0.1s; }
@@ -224,8 +238,26 @@
     .cal-dialog { background: var(--surface); width: 100%; max-width: 340px; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.35); }
     .cal-header { background: var(--primary); color: #fff; padding: 18px 20px; }
     .cal-header-sub { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; opacity: 0.88; text-transform: uppercase; }
-    .cal-header-main { font-size: 24px; font-weight: 800; margin-top: 6px; }
+    .cal-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+    .cal-header-main { font-size: 24px; font-weight: 800; }
+    .cal-mode-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .cal-mode-btn:active { transform: scale(0.93); }
     .cal-nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 6px; font-size: 14px; font-weight: 800; color: var(--text); }
+    .cal-month-trigger { background: none; border: none; color: var(--text); font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+    .cal-month-trigger:active { background: var(--bg); }
+    .cal-years-grid { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 14px 10px; max-height: 246px; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .cal-years-grid::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .cal-years-grid.open { display: grid; }
+    .cal-year-btn { height: 38px; border-radius: 19px; border: 1.5px solid transparent; background: none; color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .cal-year-btn.selected { background: var(--primary); color: #fff; font-weight: 800; }
+    .cal-input-panel { display: none; flex-direction: column; gap: 10px; padding: 14px 16px 6px; }
+    .cal-input-panel.open { display: flex; }
+    .cal-drum-wrap { position: relative; display: grid; grid-template-columns: 0.75fr 1.35fr 0.95fr; gap: 6px; }
+    .cal-drum-wrap::before { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 36px; transform: translateY(-50%); background: var(--tint-orange); border: 1.5px solid var(--primary); border-radius: 10px; pointer-events: none; z-index: 0; }
+    .cal-drum-col { position: relative; z-index: 1; height: 156px; overflow-y: auto; scroll-snap-type: y mandatory; background: transparent; border-radius: 12px; border: 1px solid var(--border); padding: 60px 4px; scrollbar-width: none; -ms-overflow-style: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 76%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 76%, transparent 100%); }
+    .cal-drum-col::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .cal-drum-item { height: 36px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--text-sec); border-radius: 9px; cursor: pointer; scroll-snap-align: center; transition: color 0.12s ease; }
+    .cal-drum-item.active { background: transparent; color: var(--primary); font-weight: 800; }
     .cal-nav-btns { display: flex; gap: 6px; }
     .cal-nav-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--bg); color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; font-weight: 700; color: var(--text-sec); padding: 6px 12px; }
@@ -438,8 +470,17 @@
 <div id="balanceModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'balanceModal')">
   <div class="modal-sheet">
     <div class="modal-title">
-      <span id="balanceModalTitle">Баланс и операции</span>
-      <button class="icon-btn" onclick="closeModal('balanceModal')">✕</button>
+      <div id="balanceDefaultBar" style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px;">
+        <span id="balanceModalTitle">Баланс и операции</span>
+        <button class="icon-btn" onclick="clearTxSelection(); closeModal('balanceModal')">✕</button>
+      </div>
+      <div id="balanceSelectBar" class="tx-select-bar">
+        <button type="button" class="icon-btn" onclick="clearTxSelection()" aria-label="Назад">←</button>
+        <span id="balanceSelectCount" style="flex:1; font-size:16px; font-weight:800;">0</span>
+        <button type="button" class="icon-btn" style="background:var(--tint-red); color:var(--red);" onclick="deleteSelectedTxs()" aria-label="Удалить выбранные">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
     </div>
     <div class="balance-table" style="background:var(--bg); padding:12px 14px; border-radius:14px;">
       <div class="balance-row">
@@ -660,20 +701,44 @@
 <div id="customCalendarModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'customCalendarModal')">
   <div class="cal-dialog">
     <div class="cal-header">
-      <div class="cal-header-sub">ВЫБЕРИТЕ ДАТУ</div>
-      <div id="calHeaderMain" class="cal-header-main">13 дек. 2026 г.</div>
+      <div id="calHeaderSub" class="cal-header-sub">ВЫБЕРИТЕ ДАТУ</div>
+      <div class="cal-header-row">
+        <div id="calHeaderMain" class="cal-header-main">13 дек. 2026 г.</div>
+        <button type="button" id="calModeToggleBtn" class="cal-mode-btn" onclick="toggleCalInputMode()" aria-label="Ввод даты"></button>
+      </div>
     </div>
-    <div class="cal-nav">
-      <span id="calMonthYear">ДЕКАБРЬ 2026 Г.</span>
-      <div class="cal-nav-btns">
+    <div id="calNavRow" class="cal-nav">
+      <button type="button" class="cal-month-trigger" onclick="toggleCalYearsView()">
+        <span id="calMonthYear">ДЕКАБРЬ 2026</span>
+        <span id="calYearArrow">▾</span>
+      </button>
+      <div id="calNavBtns" class="cal-nav-btns">
         <button type="button" class="cal-nav-btn" onclick="calChangeMonth(-1)">‹</button>
         <button type="button" class="cal-nav-btn" onclick="calChangeMonth(1)">›</button>
       </div>
     </div>
-    <div class="cal-weekdays"><span>П</span><span>В</span><span>С</span><span>Ч</span><span>П</span><span>С</span><span>В</span></div>
-    <div id="calDaysGrid" class="cal-days"></div>
+    <div id="calSwipeBody">
+      <div id="calWeekdaysRow" class="cal-weekdays"><span>П</span><span>В</span><span>С</span><span>Ч</span><span>П</span><span>С</span><span>В</span></div>
+      <div id="calDaysGrid" class="cal-days"></div>
+    </div>
+    <div id="calYearsGrid" class="cal-years-grid"></div>
+    <div id="calInputPanel" class="cal-input-panel">
+      <div class="mode-switch" style="grid-template-columns:1fr 1fr;">
+        <button type="button" id="calSubDrumBtn" class="active" onclick="setCalInputSubMode('drum')">Барабан</button>
+        <button type="button" id="calSubTextBtn" onclick="setCalInputSubMode('text')">Ввод текста</button>
+      </div>
+      <div id="calTextWrap" class="form-group" style="display:none;">
+        <label id="calTextLabel">Дата (ДД.ММ.ГГГГ)</label>
+        <input type="text" id="calManualInput" class="form-control" inputmode="numeric" maxlength="10" placeholder="18.12.2026" oninput="onCalManualTextInput(this)">
+      </div>
+      <div id="calDrumWrap" class="cal-drum-wrap">
+        <div id="calDrumDay" class="cal-drum-col"></div>
+        <div id="calDrumMonth" class="cal-drum-col"></div>
+        <div id="calDrumYear" class="cal-drum-col"></div>
+      </div>
+    </div>
     <div class="cal-footer">
-      <button type="button" class="cal-action" onclick="closeModal('customCalendarModal')">ОТМЕНА</button>
+      <button type="button" id="calCancelBtn" class="cal-action" onclick="closeModal('customCalendarModal')">ОТМЕНА</button>
       <button type="button" class="cal-action" onclick="confirmCustomCalendar()">ОК</button>
     </div>
   </div>
@@ -709,9 +774,6 @@
         <div style="display:flex; align-items:center; gap:6px;">
           <button type="button" id="txHeaderDeleteBtn" class="icon-btn" style="display:none; background:var(--tint-red); color:var(--red);" title="Удалить операцию" onclick="deleteEditingTx()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          </button>
-          <button type="button" id="txHeaderScanBtn" class="icon-btn" style="background:var(--bg); color:var(--text); border:1.5px solid var(--border);" title="Умный сканер чеков (QR / Фото)" onclick="closeModal('txModal'); openModal('scannerModal');">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </button>
           <button class="icon-btn" onclick="closeTxModalWithTelemetry()">✕</button>
         </div>
@@ -753,6 +815,9 @@
     </div>
 
     <div id="txCalcSection">
+      <button type="button" id="txHeaderScanBtn" class="tx-cam-hold-btn" aria-label="Удерживайте 1 сек для камеры" oncontextmenu="return false;" onpointerdown="startTxCamHold(event)" onpointerup="cancelTxCamHold(event, true)" onpointercancel="cancelTxCamHold(event, false)" onpointerleave="cancelTxCamHold(event, false)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
       <div id="txCalcPad" class="calc-pad">
         <button type="button" class="calc-btn" onclick="calcPress('1')">1</button>
         <button type="button" class="calc-btn" onclick="calcPress('2')">2</button>
@@ -1227,6 +1292,11 @@
         </button>
       </div>
     </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <label class="btn-outline" style="padding:9px 8px; font-size:12px; cursor:pointer; margin:0;">Файл контакта (.vcf)<input type="file" id="crmVcfInput" accept=".vcf,text/vcard,text/x-vcard" style="display:none;" onchange="importCrmFromVcf(event)"></label>
+      <button type="button" class="btn-outline" style="padding:9px 8px; font-size:12px;" onclick="pasteCrmFromClipboard()">Из буфера обмена</button>
+    </div>
+    <div id="crmContactErrHint" style="display:none; background:var(--tint-red); border:1px solid var(--red); color:var(--red); padding:8px 10px; border-radius:12px; font-size:12px; line-height:1.35;"></div>
     <div class="form-group">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <label>Телефон</label>
@@ -1408,7 +1478,8 @@
         save: 'Сохранить', cancel: 'Отмена', del: 'Удалить',
         badAmount: 'Введите корректную сумму', badQty: 'Укажите наименование и корректное количество',
         docPost: 'Провести документ?', docUnpost: 'Отменить проведение?',
-        delTx: 'Удалить операцию «{name}» на сумму {sum}?', delTask: 'Удалить эту запись?',
+        delTx: 'Удалить операцию «{name}» на сумму {sum}?', delTxsBulk: 'Удалить выбранные операции ({count})?', delTask: 'Удалить эту запись?',
+        calPickTitle: 'ВЫБЕРИТЕ ДАТУ', calDrum: 'Барабан', calText: 'Ввод текста', calDateLbl: 'Дата (ДД.ММ.ГГГГ)',
         debtors: 'Нам должны (Дебиторы)', creditors: 'Кредиторская задолженность',
         noProjects: 'Проектов пока нет — нажмите «+ Работа»', inWork: 'В работе',
         needClientSum: 'Укажите клиента и сумму для клиента (со склада или вручную)',
@@ -1441,7 +1512,8 @@
         save: 'Захаваць', cancel: 'Адмена', del: 'Выдаліць',
         badAmount: 'Увядзіце карэктную суму', badQty: 'Пазначце назву і карэктную колькасць',
         docPost: 'Правесці дакумент?', docUnpost: 'Адмяніць правядзенне?',
-        delTx: 'Выдаліць аперацыю «{name}» на суму {sum}?', delTask: 'Выдаліць гэты запіс?',
+        delTx: 'Выдаліць аперацыю «{name}» на суму {sum}?', delTxsBulk: 'Выдаліць выбраныя аперацыі ({count})?', delTask: 'Выдаліць гэты запіс?',
+        calPickTitle: 'ВЫБЕРЫЦЕ ДАТУ', calDrum: 'Барабан', calText: 'Увод тэксту', calDateLbl: 'Дата (ДД.ММ.ГГГГ)',
         debtors: 'Нам павінны (Дэбіторы)', creditors: 'Крэдыторская запазычанасць',
         noProjects: 'Праектаў пакуль няма — націсніце «+ Работа»', inWork: 'У рабоце',
         needClientSum: 'Пазначце кліента і суму для кліента (са склада або ўручную)',
@@ -1474,7 +1546,8 @@
         save: 'Зберегти', cancel: 'Скасувати', del: 'Видалити',
         badAmount: 'Введіть коректну суму', badQty: 'Вкажіть назву та коректну кількість',
         docPost: 'Провести документ?', docUnpost: 'Скасувати проведення?',
-        delTx: 'Видалити операцію «{name}» на суму {sum}?', delTask: 'Видалити цей запис?',
+        delTx: 'Видалити операцію «{name}» на суму {sum}?', delTxsBulk: 'Видалити обрані операції ({count})?', delTask: 'Видалити цей запис?',
+        calPickTitle: 'ОБЕРІТЬ ДАТУ', calDrum: 'Барабан', calText: 'Введення тексту', calDateLbl: 'Дата (ДД.ММ.РРРР)',
         debtors: 'Нам винні (Дебітори)', creditors: 'Кредиторська заборгованість',
         noProjects: 'Проєктів поки немає — натисніть «+ Робота»', inWork: 'В роботі',
         needClientSum: 'Вкажіть клієнта та суму для клієнта (зі складу або вручну)',
@@ -1507,7 +1580,8 @@
         save: 'Save', cancel: 'Cancel', del: 'Delete',
         badAmount: 'Enter a valid amount', badQty: 'Enter item name and valid quantity',
         docPost: 'Post document?', docUnpost: 'Unpost document?',
-        delTx: 'Delete transaction "{name}" for {sum}?', delTask: 'Delete this entry?',
+        delTx: 'Delete transaction "{name}" for {sum}?', delTxsBulk: 'Delete selected transactions ({count})?', delTask: 'Delete this entry?',
+        calPickTitle: 'SELECT DATE', calDrum: 'Wheel', calText: 'Text input', calDateLbl: 'Date (DD.MM.YYYY)',
         debtors: 'Receivables (Owed to us)', creditors: 'Payables (Advances)',
         noProjects: 'No projects yet — tap "+ Work"', inWork: 'In progress',
         needClientSum: 'Select a client and enter client amount (from stock or manually)',
@@ -1784,7 +1858,14 @@
     }, { passive: true });
   }
 
-  let calState = { inputId: '', btnId: '', withWeekday: false, onConfirm: null, selectedIso: '', viewYear: 2026, viewMonth: 11 };
+  let calState = { inputId: '', btnId: '', withWeekday: false, onConfirm: null, selectedIso: '', viewYear: 2026, viewMonth: 11, viewMode: 'days', inputSub: 'drum' };
+  const CAL_MIN_YEAR = 1900, CAL_MAX_YEAR = 2100;
+  function makeCalIso(y, mZero, d) {
+    const cy = Math.min(CAL_MAX_YEAR, Math.max(CAL_MIN_YEAR, y));
+    const maxD = new Date(cy, mZero + 1, 0).getDate();
+    const cd = Math.min(maxD, Math.max(1, d));
+    return `${cy}-${String(mZero + 1).padStart(2, '0')}-${String(cd).padStart(2, '0')}`;
+  }
   function setCustomDateField(inputId, btnId, isoVal, withWeekday = false) {
     const inp = document.getElementById(inputId);
     const btn = document.getElementById(btnId);
@@ -1795,26 +1876,194 @@
     const curVal = document.getElementById(inputId)?.value || new Date().toLocaleDateString('sv-SE');
     const d = new Date(curVal + 'T12:00:00');
     const valid = isNaN(d.getTime()) ? new Date() : d;
-    calState = { inputId, btnId, withWeekday, onConfirm, selectedIso: valid.toLocaleDateString('sv-SE'), viewYear: valid.getFullYear(), viewMonth: valid.getMonth() };
+    const clampedY = Math.min(CAL_MAX_YEAR, Math.max(CAL_MIN_YEAR, valid.getFullYear()));
+    const selIso = makeCalIso(clampedY, valid.getMonth(), valid.getDate());
+    calState = { inputId, btnId, withWeekday, onConfirm, selectedIso: selIso, viewYear: clampedY, viewMonth: valid.getMonth(), viewMode: 'days', inputSub: 'drum' };
     renderCustomCalendar();
     openModal('customCalendarModal');
   }
   function calChangeMonth(delta) {
-    calState.viewMonth += delta;
-    if (calState.viewMonth < 0) { calState.viewMonth = 11; calState.viewYear--; }
-    if (calState.viewMonth > 11) { calState.viewMonth = 0; calState.viewYear++; }
+    let ny = calState.viewYear, nm = calState.viewMonth + delta;
+    if (nm < 0) { nm = 11; ny--; }
+    if (nm > 11) { nm = 0; ny++; }
+    if (ny < CAL_MIN_YEAR || ny > CAL_MAX_YEAR) return;
+    calState.viewYear = ny;
+    calState.viewMonth = nm;
     renderCustomCalendar();
   }
+  function toggleCalYearsView() {
+    calState.viewMode = calState.viewMode === 'years' ? 'days' : 'years';
+    renderCustomCalendar();
+    if (calState.viewMode === 'years') {
+      setTimeout(() => {
+        const cur = document.querySelector('#calYearsGrid .cal-year-btn.selected');
+        if (cur) cur.scrollIntoView({ block: 'center' });
+      }, 20);
+    }
+  }
+  function selectCalYear(year) {
+    calState.viewYear = year;
+    calState.viewMode = 'days';
+    renderCustomCalendar();
+  }
+  function toggleCalInputMode() {
+    calState.viewMode = calState.viewMode === 'input' ? 'days' : 'input';
+    renderCustomCalendar();
+    if (calState.viewMode === 'input') scrollCalDrumsToSelected();
+  }
+  function setCalInputSubMode(sub) {
+    calState.inputSub = sub;
+    renderCustomCalendar();
+    if (sub === 'drum') scrollCalDrumsToSelected();
+    else setTimeout(() => document.getElementById('calManualInput')?.focus(), 20);
+  }
+  function onCalManualTextInput(el) {
+    const digits = String(el.value || '').replace(/\D/g, '').slice(0, 8);
+    let formatted = digits.slice(0, 2);
+    if (digits.length > 2) formatted += '.' + digits.slice(2, 4);
+    if (digits.length > 4) formatted += '.' + digits.slice(4, 8);
+    el.value = formatted;
+    if (digits.length === 8) {
+      const dd = parseInt(digits.slice(0, 2), 10);
+      const mm = parseInt(digits.slice(2, 4), 10);
+      const yy = parseInt(digits.slice(4, 8), 10);
+      if (yy >= CAL_MIN_YEAR && yy <= CAL_MAX_YEAR && mm >= 1 && mm <= 12) {
+        const maxD = new Date(yy, mm, 0).getDate();
+        if (dd >= 1 && dd <= maxD) {
+          calState.selectedIso = makeCalIso(yy, mm - 1, dd);
+          calState.viewYear = yy;
+          calState.viewMonth = mm - 1;
+          updateCalHeaderText();
+        }
+      }
+    }
+  }
+  function pickCalDrum(part, val) {
+    const cur = new Date(calState.selectedIso + 'T12:00:00');
+    let y = cur.getFullYear(), m = cur.getMonth(), d = cur.getDate();
+    if (part === 'd') d = val;
+    if (part === 'm') m = val;
+    if (part === 'y') y = val;
+    calState.selectedIso = makeCalIso(y, m, d);
+    calState.viewYear = y;
+    calState.viewMonth = m;
+    renderCustomCalendar();
+    scrollCalDrumsToSelected();
+  }
+  let calDrumProgrammatic = false;
+  function scrollCalDrumsToSelected() {
+    setTimeout(() => {
+      calDrumProgrammatic = true;
+      ['calDrumDay', 'calDrumMonth', 'calDrumYear'].forEach(id => {
+        const col = document.getElementById(id);
+        const items = col ? [...col.querySelectorAll('.cal-drum-item')] : [];
+        const idx = items.findIndex(el => el.classList.contains('active'));
+        if (col && idx >= 0) {
+          col.scrollTop = idx * 36;
+          col.dataset.lastIdx = String(idx);
+        }
+      });
+      setTimeout(() => { calDrumProgrammatic = false; }, 60);
+    }, 20);
+  }
+  (function bindCalDrumScroll() {
+    const colMeta = [
+      { id: 'calDrumDay', part: 'd' },
+      { id: 'calDrumMonth', part: 'm' },
+      { id: 'calDrumYear', part: 'y' }
+    ];
+    colMeta.forEach(({ id, part }) => {
+      const col = document.getElementById(id);
+      if (!col) return;
+      let stopTimer = null;
+      col.addEventListener('scroll', () => {
+        if (calDrumProgrammatic) return;
+        const items = [...col.querySelectorAll('.cal-drum-item')];
+        if (!items.length) return;
+        const idx = Math.min(items.length - 1, Math.max(0, Math.round(col.scrollTop / 36)));
+        if (col.dataset.lastIdx !== String(idx)) {
+          col.dataset.lastIdx = String(idx);
+          items.forEach((el, i) => el.classList.toggle('active', i === idx));
+          try { if (navigator.vibrate) navigator.vibrate(10); } catch {}
+        }
+        clearTimeout(stopTimer);
+        stopTimer = setTimeout(() => {
+          const cur = new Date(calState.selectedIso + 'T12:00:00');
+          let y = cur.getFullYear(), m = cur.getMonth(), d = cur.getDate();
+          const prevMaxD = new Date(y, m + 1, 0).getDate();
+          if (part === 'd') d = idx + 1;
+          if (part === 'm') m = idx;
+          if (part === 'y') y = CAL_MIN_YEAR + idx;
+          calState.selectedIso = makeCalIso(y, m, d);
+          calState.viewYear = y;
+          calState.viewMonth = m;
+          updateCalHeaderText();
+          const nextMaxD = new Date(y, m + 1, 0).getDate();
+          if (part !== 'd' && nextMaxD !== prevMaxD) {
+            renderCustomCalendar();
+            scrollCalDrumsToSelected();
+          }
+        }, 120);
+      }, { passive: true });
+    });
+  })();
   function selectCalDay(iso) { calState.selectedIso = iso; renderCustomCalendar(); }
   function confirmCustomCalendar() {
     setCustomDateField(calState.inputId, calState.btnId, calState.selectedIso, calState.withWeekday);
     closeModal('customCalendarModal');
     if (typeof calState.onConfirm === 'function') calState.onConfirm(calState.selectedIso);
   }
-  function renderCustomCalendar() {
+  function updateCalHeaderText() {
     const sel = new Date(calState.selectedIso + 'T12:00:00');
     document.getElementById('calHeaderMain').textContent = `${sel.getDate()} ${L().monthsShort[sel.getMonth()]} ${sel.getFullYear()}`;
+  }
+  function renderCustomCalendar() {
+    const mode = calState.viewMode || 'days';
+    document.getElementById('calHeaderSub').textContent = T('calPickTitle');
+    document.getElementById('calCancelBtn').textContent = T('cancel').toUpperCase();
+    document.getElementById('calSubDrumBtn').textContent = T('calDrum');
+    document.getElementById('calSubTextBtn').textContent = T('calText');
+    document.getElementById('calTextLabel').textContent = T('calDateLbl');
+    const modeBtn = document.getElementById('calModeToggleBtn');
+    if (modeBtn) modeBtn.innerHTML = iconSvg(mode === 'input' ? 'clock' : 'edit', 18, 2);
+    updateCalHeaderText();
     document.getElementById('calMonthYear').textContent = `${L().months[calState.viewMonth].toUpperCase()} ${calState.viewYear}`;
+    document.getElementById('calYearArrow').textContent = mode === 'years' ? '▴' : '▾';
+    document.getElementById('calNavRow').style.display = mode === 'input' ? 'none' : 'flex';
+    document.getElementById('calNavBtns').style.visibility = mode === 'days' ? 'visible' : 'hidden';
+    document.getElementById('calSwipeBody').style.display = mode === 'days' ? 'block' : 'none';
+    document.getElementById('calYearsGrid').classList.toggle('open', mode === 'years');
+    document.getElementById('calInputPanel').classList.toggle('open', mode === 'input');
+
+    if (mode === 'years') {
+      let yHtml = '';
+      for (let yr = CAL_MIN_YEAR; yr <= CAL_MAX_YEAR; yr++) {
+        yHtml += `<button type="button" class="cal-year-btn ${yr === calState.viewYear ? 'selected' : ''}" onclick="selectCalYear(${yr})">${yr}</button>`;
+      }
+      document.getElementById('calYearsGrid').innerHTML = yHtml;
+      return;
+    }
+    if (mode === 'input') {
+      const sel = new Date(calState.selectedIso + 'T12:00:00');
+      const sy = sel.getFullYear(), sm = sel.getMonth(), sd = sel.getDate();
+      document.getElementById('calSubDrumBtn').classList.toggle('active', calState.inputSub === 'drum');
+      document.getElementById('calSubTextBtn').classList.toggle('active', calState.inputSub === 'text');
+      document.getElementById('calTextWrap').style.display = calState.inputSub === 'text' ? 'flex' : 'none';
+      document.getElementById('calDrumWrap').style.display = calState.inputSub === 'drum' ? 'grid' : 'none';
+      if (calState.inputSub === 'text') {
+        document.getElementById('calManualInput').value = `${String(sd).padStart(2, '0')}.${String(sm + 1).padStart(2, '0')}.${sy}`;
+      } else {
+        const maxD = new Date(sy, sm + 1, 0).getDate();
+        let dHtml = '', mHtml = '', yrHtml = '';
+        for (let d = 1; d <= maxD; d++) dHtml += `<div class="cal-drum-item ${d === sd ? 'active' : ''}" onclick="pickCalDrum('d', ${d})">${String(d).padStart(2, '0')}</div>`;
+        L().months.forEach((mn, idx) => { mHtml += `<div class="cal-drum-item ${idx === sm ? 'active' : ''}" onclick="pickCalDrum('m', ${idx})">${mn}</div>`; });
+        for (let yr = CAL_MIN_YEAR; yr <= CAL_MAX_YEAR; yr++) yrHtml += `<div class="cal-drum-item ${yr === sy ? 'active' : ''}" onclick="pickCalDrum('y', ${yr})">${yr}</div>`;
+        document.getElementById('calDrumDay').innerHTML = dHtml;
+        document.getElementById('calDrumMonth').innerHTML = mHtml;
+        document.getElementById('calDrumYear').innerHTML = yrHtml;
+      }
+      return;
+    }
     const firstDay = new Date(calState.viewYear, calState.viewMonth, 1);
     const startOffset = (firstDay.getDay() + 6) % 7;
     const daysInMonth = new Date(calState.viewYear, calState.viewMonth + 1, 0).getDate();
@@ -1828,6 +2077,16 @@
     }
     document.getElementById('calDaysGrid').innerHTML = cells;
   }
+  (function bindCalMonthSwipe() {
+    const zone = document.getElementById('calSwipeBody');
+    if (!zone) return;
+    let sx = 0;
+    zone.addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; }, { passive: true });
+    zone.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].screenX - sx;
+      if (Math.abs(dx) > 42) calChangeMonth(dx > 0 ? -1 : 1);
+    }, { passive: true });
+  })();
   function setStockSubTab(sub) {
     document.getElementById('subStockRem').classList.toggle('active', sub === 'rem');
     document.getElementById('subStockLog').classList.toggle('active', sub === 'log');
@@ -1896,7 +2155,7 @@
     });
     return Number(bal.toFixed(2));
   }
-  function toggleTxListViewMode() { txListViewMode = txListViewMode === 'group' ? 'date' : 'group'; renderCash(); }
+  function toggleTxListViewMode() { clearTxSelection(); txListViewMode = txListViewMode === 'group' ? 'date' : 'group'; renderCash(); }
   function getFrozenMaterialsStats() {
     const stockBuy = (db.stock || []).filter(s => s.qty > 0).reduce((sum, s) => sum + (Number(s.qty || 0) * Number(s.buyPrice || 0)), 0);
     let projFrozen = 0;
@@ -1994,6 +2253,117 @@
     renderBalanceTxList(monthTxs, incTotals, expTotals, displayCur);
   }
 
+  function formatTxNoteHtml(rawNote) {
+    const safe = escHtml(String(rawNote || '').trim());
+    if (!safe) return '';
+    return safe
+      .replace(/;\s*/g, ';<br>')
+      .replace(/(^|[^\d.,])(\d+\.\d{2})(?=\s+|$)/g, '$1$2<br>')
+      .replace(/(?:<br>\s*){2,}/g, '<br>')
+      .replace(/<br>\s*$/g, '');
+  }
+  function toggleTxNote(event, triggerEl) {
+    if (event) event.stopPropagation();
+    const card = triggerEl && triggerEl.closest('[data-tx-card]');
+    const panel = card && card.querySelector('.tx-note-expanded');
+    if (panel) panel.classList.toggle('is-open');
+  }
+  const selectedTxIds = new Set();
+  let txRowHoldTimer = null, txRowHoldFired = false, txRowHoldStart = { x: 0, y: 0 };
+  function syncTxSelectHeader() {
+    const active = selectedTxIds.size > 0;
+    const defBar = document.getElementById('balanceDefaultBar');
+    const selBar = document.getElementById('balanceSelectBar');
+    const cntEl = document.getElementById('balanceSelectCount');
+    if (defBar) defBar.style.display = active ? 'none' : 'flex';
+    if (selBar) selBar.classList.toggle('open', active);
+    if (cntEl) cntEl.textContent = String(selectedTxIds.size);
+    document.querySelectorAll('#txListContainer [data-tx-id]').forEach(el => {
+      el.classList.toggle('tx-selected', selectedTxIds.has(el.getAttribute('data-tx-id')));
+    });
+  }
+  function clearTxSelection() {
+    clearTimeout(txRowHoldTimer);
+    selectedTxIds.clear();
+    syncTxSelectHeader();
+  }
+  function toggleTxSelected(txId) {
+    if (selectedTxIds.has(txId)) selectedTxIds.delete(txId);
+    else selectedTxIds.add(txId);
+    syncTxSelectHeader();
+  }
+  function startTxRowHold(e, txId) {
+    if (e && e.pointerType === 'mouse' && e.button !== 0) return;
+    clearTimeout(txRowHoldTimer);
+    txRowHoldFired = false;
+    txRowHoldStart = { x: e ? e.clientX : 0, y: e ? e.clientY : 0 };
+    txRowHoldTimer = setTimeout(() => {
+      txRowHoldTimer = null;
+      txRowHoldFired = true;
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch {}
+      selectedTxIds.add(txId);
+      syncTxSelectHeader();
+    }, 450);
+  }
+  function moveTxRowHold(e) {
+    if (!txRowHoldTimer || !e) return;
+    if (Math.hypot(e.clientX - txRowHoldStart.x, e.clientY - txRowHoldStart.y) > 8) {
+      clearTimeout(txRowHoldTimer);
+      txRowHoldTimer = null;
+    }
+  }
+  function endTxRowHold() {
+    clearTimeout(txRowHoldTimer);
+    txRowHoldTimer = null;
+  }
+  function onTxCardTap(txId) {
+    if (txRowHoldFired) { txRowHoldFired = false; return; }
+    if (selectedTxIds.size > 0) { toggleTxSelected(txId); return; }
+    closeModal('balanceModal');
+    editTx(txId);
+  }
+  function removeTxByIdSilent(txId) {
+    const idx = db.transactions.findIndex(t => t.id === txId);
+    if (idx === -1) return;
+    const tx = db.transactions[idx];
+    const linkedClient = tx.clientId ? db.clients.find(c => c.id === tx.clientId) : db.clients.find(c => tx.note && tx.note.includes(`[Клиент: ${c.name}]`));
+    if (linkedClient) {
+      const payHist = linkedClient.history.find(h => h.txId === tx.id || (h.type === 'payment' && h.date === tx.date));
+      const oldPaid = tx.clientTotalPaid || (payHist ? Math.abs(payHist.amount) : tx.amount);
+      linkedClient.balance = Number((linkedClient.balance + oldPaid).toFixed(2));
+      if (payHist) linkedClient.history = linkedClient.history.filter(item => item.id !== payHist.id);
+      recalcClientLedger(linkedClient);
+      return;
+    }
+    db.stockLogs = db.stockLogs.filter(l => l.txId !== txId);
+    db.transactions.splice(idx, 1);
+  }
+  function deleteSelectedTxs() {
+    const ids = [...selectedTxIds];
+    if (!ids.length) return;
+    if (!confirm(T('delTxsBulk', { count: ids.length }))) return;
+    ids.forEach(removeTxByIdSilent);
+    selectedTxIds.clear();
+    syncTxSelectHeader();
+    saveDB();
+    renderAll();
+  }
+  function buildCollapsibleTxCard(item, previewText, badgeType, acc, showDateRight, iconHtml = '') {
+    const rawNote = String(item.note || '').trim();
+    const accName = acc ? acc.name : '';
+    const dateHtml = showDateRight ? `<span class="tx-meta" style="margin-top:0; white-space:nowrap;">${fmtDayMonth(item.date)}</span>` : '';
+    const bodyHtml = rawNote ? `<div>${formatTxNoteHtml(rawNote)}</div>` : '';
+    const accHtml = accName ? `<div class="tx-note-acc">${escHtml(accName)}</div>` : '';
+    const safeId = escJs(item.id);
+    const selCls = selectedTxIds.has(item.id) ? ' tx-selected' : '';
+    return `<div class="tx-item tx-note-card${selCls}" data-tx-card="1" data-tx-id="${escHtml(item.id)}" style="cursor:pointer; user-select:none; -webkit-user-select:none;" oncontextmenu="return false;" onpointerdown="startTxRowHold(event, '${safeId}')" onpointermove="moveTxRowHold(event)" onpointerup="endTxRowHold()" onpointercancel="endTxRowHold()" onclick="onTxCardTap('${safeId}')">` +
+      `<div class="tx-note-row">` +
+      `${iconHtml}<span class="tx-note-trigger" onclick="if(selectedTxIds.size===0&&!txRowHoldFired) toggleTxNote(event, this)">${escHtml(previewText)}</span>` +
+      `<span class="tx-right-meta">${amtBadge(badgeType, item.amount, acc?.currency || 'BYN')}${dateHtml}</span>` +
+      `</div>` +
+      `<div class="tx-note-expanded" onclick="event.stopPropagation()">${bodyHtml}${accHtml}</div>` +
+      `</div>`;
+  }
   function renderBalanceTxList(periodTxs, incTotals, expTotals, displayCur) {
     const modeTitle = document.getElementById('txListModeTitle');
     const modeBtn = document.getElementById('toggleTxViewModeBtn');
@@ -2019,8 +2389,10 @@
           const catList = isInc ? db.incomeCategories : db.expenseCategories;
           const cat = catList.find(c => c.id === item.categoryId) || { name: isInc ? 'Доход' : 'Расход', icon: 'tag', color: '#888' };
           const acc = db.accounts.find(a => a.id === item.accountId);
-          const firstLine = String(item.note || '').split(/\r?\n/)[0];
-          return `<div class="tx-item" style="cursor:pointer;" onclick="closeModal('balanceModal'); editTx('${item.id}')"><div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0; padding-right:6px;"><span style="width:28px; height:28px; border-radius:50%; background:${cat.color}; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${iconSvg(cat.icon, 15, 2.2)}</span><div style="min-width:0;"><div style="font-weight:700;">${cat.name}${firstLine ? ' • ' + firstLine : ''}</div><div class="tx-meta">${acc ? acc.name : ''}</div></div></div><div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">${amtBadge(isInc ? 'inc' : 'exp', item.amount, acc?.currency || 'BYN')}</div></div>`;
+          const rawNote = String(item.note || '').trim();
+          const preview = rawNote ? `${cat.name} • ${rawNote}` : cat.name;
+          const badge = `<span style="width:26px; height:26px; border-radius:50%; background:${cat.color}; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${iconSvg(cat.icon, 14, 2.2)}</span>`;
+          return buildCollapsibleTxCard(item, preview, isInc ? 'inc' : 'exp', acc, true, badge);
         }).join('');
         return `<div style="padding:10px 0; border-bottom:1px solid var(--border);"><div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:800; margin-bottom:6px;"><span>${dayLabel}</span><span>${daySummary}</span></div><div style="display:flex; flex-direction:column; gap:6px;">${rowsHtml}</div></div>`;
       }).join('');
@@ -2034,8 +2406,8 @@
         if (grp.items.length === 0) return '';
         const rows = sortNewestFirst(grp.items).map(item => {
           const acc = db.accounts.find(a => a.id === item.accountId);
-          const firstLine = String(item.note || '').split(/\r?\n/)[0];
-          return `<div class="tx-item" style="cursor:pointer;" onclick="closeModal('balanceModal'); editTx('${item.id}')"><div style="flex:1; padding-right:8px;"><div>${firstLine || title}</div><div class="tx-meta">${acc ? acc.name : ''}</div></div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">${amtBadge('inc', item.amount, acc?.currency || 'BYN')}<span class="tx-meta" style="margin-top:0; white-space:nowrap;">${fmtDayMonth(item.date)}</span></div></div>`;
+          const preview = String(item.note || '').trim() || title;
+          return buildCollapsibleTxCard(item, preview, 'inc', acc, true);
         }).join('');
         return `<div style="margin-top:6px;"><div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; padding:4px 0;"><span style="display:flex; align-items:center; gap:6px;">${iconSvg(iconKey, 16, 2)} ${title} (${grp.items.length})</span>${amtBadge('inc', grp.sum, displayCur)}</div><div style="display:flex; flex-direction:column; gap:6px;">${rows}</div></div>`;
       };
@@ -2045,8 +2417,8 @@
       const cat = db.expenseCategories.find(c => c.id === catId) || { name: 'Другое', icon: 'tag', color: '#888' };
       const itemsHtml = sortNewestFirst(data.items).map(item => {
         const acc = db.accounts.find(a => a.id === item.accountId);
-        const firstLine = String(item.note || '').split(/\r?\n/)[0];
-        return `<div class="tx-item" style="cursor:pointer;" onclick="closeModal('balanceModal'); editTx('${item.id}')"><div style="flex:1; padding-right:8px;"><div>${firstLine || cat.name}</div><div class="tx-meta">${acc ? acc.name : ''}</div></div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">${amtBadge('exp', item.amount, acc?.currency || 'BYN')}<span class="tx-meta" style="margin-top:0; white-space:nowrap;">${fmtDayMonth(item.date)}</span></div></div>`;
+        const preview = String(item.note || '').trim() || cat.name;
+        return buildCollapsibleTxCard(item, preview, 'exp', acc, true);
       }).join('');
       return `<div class="cat-group"><div class="cat-header" onclick="this.nextElementSibling.classList.toggle('open')"><div class="cat-left"><span class="cat-dot" style="background:${cat.color}"></span><span class="cat-title">${iconSvg(cat.icon, 19, 2)} ${cat.name} <span class="cat-count">${data.items.length}</span></span></div>${amtBadge('exp', data.sum, displayCur)}</div><div class="cat-items">${itemsHtml}</div></div>`;
     }).join('');
@@ -2184,7 +2556,47 @@
     if (!sec || document.getElementById('txCatStep')?.style.display === 'flex') return;
     sec.style.display = show ? 'flex' : 'none';
   }
-  function closeTxModalWithTelemetry() { finishModalTimer('tx', false); closeModal('txModal'); }
+  let txCamHoldTimer = null;
+  let txCamHoldFired = false;
+  function startTxCamHold(e) {
+    if (e && e.pointerType === 'mouse' && e.button !== 0) return;
+    const btn = document.getElementById('txHeaderScanBtn');
+    if (!btn) return;
+    clearTimeout(txCamHoldTimer);
+    txCamHoldFired = false;
+    btn.classList.remove('holding');
+    void btn.offsetWidth;
+    btn.classList.add('holding');
+    txCamHoldTimer = setTimeout(() => {
+      txCamHoldTimer = null;
+      txCamHoldFired = true;
+      btn.classList.remove('holding');
+      try { if (navigator.vibrate) navigator.vibrate(35); } catch {}
+      closeModal('txModal');
+      openModal('scannerModal');
+      const camInp = document.getElementById('receiptCameraInput');
+      if (camInp) {
+        try { camInp.click(); } catch {}
+        setTimeout(() => {
+          if (document.visibilityState === 'visible' && typeof setScanStatusHint === 'function') {
+            setScanStatusHint('Если TWA не открыл камеру из таймера — нажмите «Камера» ниже');
+          }
+        }, 450);
+      }
+    }, 1000);
+  }
+  function cancelTxCamHold(e, showShortTapHint) {
+    const btn = document.getElementById('txHeaderScanBtn');
+    if (btn) btn.classList.remove('holding');
+    const wasWaiting = txCamHoldTimer !== null;
+    clearTimeout(txCamHoldTimer);
+    txCamHoldTimer = null;
+    if (showShortTapHint && wasWaiting && !txCamHoldFired) {
+      showVoiceToast('Удерживайте 1 сек для камеры');
+    }
+    txCamHoldFired = false;
+  }
+  function closeTxModalWithTelemetry() { cancelTxCamHold(null, false); finishModalTimer('tx', false); closeModal('txModal'); }
   function closeScannerModalWithTelemetry() { stopLiveQrScanner(); finishModalTimer('scan', false); closeModal('scannerModal'); }
   function renderAccPicker(selectedAccId) {
     const activeAcc = db.accounts.find(a => a.id === selectedAccId) || db.accounts[0];
@@ -2330,7 +2742,7 @@
     document.getElementById('modeIncome').classList.toggle('active', mode === 'income');
     document.getElementById('modeTransfer').classList.toggle('active', mode === 'transfer');
     const scanHdrBtn = document.getElementById('txHeaderScanBtn');
-    if (scanHdrBtn) scanHdrBtn.style.display = mode === 'expense' ? 'inline-flex' : 'none';
+    if (scanHdrBtn) scanHdrBtn.style.display = mode === 'expense' ? 'flex' : 'none';
     document.getElementById('txAccToGroup').style.display = mode === 'transfer' ? 'flex' : 'none';
     document.getElementById('txAmountToGroup').style.display = mode === 'transfer' ? 'flex' : 'none';
     document.getElementById('txClientGroup').style.display = mode === 'income' ? 'flex' : 'none';
@@ -4345,31 +4757,96 @@
     else if (/^(29|33|44|25|17)/.test(digits)) digits = '375' + digits;
     return digits.slice(0, 12);
   }
+  function showCrmContactErr(msg) {
+    const el = document.getElementById('crmContactErrHint');
+    if (!el) return;
+    el.style.display = msg ? 'block' : 'none';
+    el.textContent = msg || '';
+  }
+  function applyPickedContactFields(name, rawPhones) {
+    if (name) document.getElementById('crmName').value = String(name).trim();
+    const seen = new Set(), uniqueTels = [];
+    (rawPhones || []).forEach(raw => {
+      const norm = normalizePhoneDigits(raw);
+      if (norm && !seen.has(norm)) { seen.add(norm); uniqueTels.push(raw); }
+    });
+    if (uniqueTels.length > 0) {
+      ['crmPhone', 'crmPhone2', 'crmPhone3'].forEach((id, i) => {
+        const inp = document.getElementById(id);
+        if (inp) { inp.value = uniqueTels[i] || ''; formatByPhoneInput(inp); }
+      });
+      syncCrmPhoneFields();
+    }
+    showCrmContactErr('');
+  }
   async function pickContactFromPhone() {
-    if (!('contacts' in navigator && 'ContactsManager' in window)) return alert('Выбор из записной книги работает на смартфоне Android (в Chrome) после размещения приложения по HTTPS-ссылке.');
+    showCrmContactErr('');
+    if (!('contacts' in navigator && 'ContactsManager' in window)) {
+      return showCrmContactErr('Contact Picker недоступен в этой оболочке (TWA/WebView). Используйте «Файл контакта (.vcf)» или «Из буфера обмена».');
+    }
     try {
       const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
       if (!contacts || contacts.length === 0) return;
-      const picked = contacts[0];
-      if (picked.name && picked.name.length > 0) {
-        document.getElementById('crmName').value = String(picked.name[0] || '').trim();
-      }
-      if (picked.tel && picked.tel.length > 0) {
-        const seen = new Set();
-        const uniqueTels = [];
-        picked.tel.forEach(function(raw) {
-          const norm = normalizePhoneDigits(raw);
-          if (norm && !seen.has(norm)) { seen.add(norm); uniqueTels.push(raw); }
+      applyPickedContactFields(contacts[0].name?.[0] || '', contacts[0].tel || []);
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      const reason = [err?.name, err?.message].filter(Boolean).join(': ') || 'отказ браузера или TWA';
+      showCrmContactErr('Не удалось открыть контакты (' + reason + '). Поделитесь контактом как .vcf или вставьте из буфера.');
+    }
+  }
+  function decodeVcfValue(val, params) {
+    if (!/QUOTED-PRINTABLE/i.test(params || '')) return val.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+    const joined = val.replace(/=\r?\n/g, '');
+    const bytes = [];
+    for (let i = 0; i < joined.length; i++) {
+      if (joined[i] === '=' && /^[0-9A-F]{2}$/i.test(joined.slice(i + 1, i + 3))) {
+        bytes.push(parseInt(joined.slice(i + 1, i + 3), 16)); i += 2;
+      } else { bytes.push(joined.charCodeAt(i)); }
+    }
+    return new TextDecoder('utf-8').decode(new Uint8Array(bytes)).trim();
+  }
+  function importCrmFromVcf(e) {
+    const file = e.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const unfolded = String(reader.result || '').replace(/\r?\n[ \t]/g, '');
+        let name = '', nFallback = '';
+        const tels = [];
+        unfolded.split(/\r?\n/).forEach(line => {
+          const idx = line.indexOf(':');
+          if (idx === -1) return;
+          const head = line.slice(0, idx), rawVal = line.slice(idx + 1);
+          const key = head.split(';')[0].replace(/^item\d+\./i, '').toUpperCase();
+          if (key === 'FN') name = decodeVcfValue(rawVal, head);
+          else if (key === 'N' && !nFallback) nFallback = decodeVcfValue(rawVal, head).split(';').filter(Boolean).reverse().join(' ');
+          else if (key === 'TEL') tels.push(decodeVcfValue(rawVal, head));
         });
-        document.getElementById('crmPhone').value = uniqueTels[0] || '';
-        formatByPhoneInput(document.getElementById('crmPhone'));
-        document.getElementById('crmPhone2').value = uniqueTels[1] || '';
-        formatByPhoneInput(document.getElementById('crmPhone2'));
-        document.getElementById('crmPhone3').value = uniqueTels[2] || '';
-        formatByPhoneInput(document.getElementById('crmPhone3'));
-        syncCrmPhoneFields();
-      }
-    } catch (err) { if (err.name !== 'AbortError') alert('Не удалось открыть контакты: ' + err.message); }
+        if (!name && !nFallback && !tels.length) return showCrmContactErr('В файле .vcf не найдены имя или номер телефона.');
+        applyPickedContactFields(name || nFallback, tels);
+        showVoiceToast('✓ Контакт загружен из .vcf');
+      } catch (err) {
+        showCrmContactErr('Ошибка чтения .vcf: ' + (err?.message || 'неверный формат'));
+      } finally { e.target.value = ''; }
+    };
+    reader.readAsText(file);
+  }
+  async function pasteCrmFromClipboard() {
+    showCrmContactErr('');
+    let txt = '';
+    try {
+      if (navigator.clipboard?.readText) txt = await navigator.clipboard.readText();
+    } catch (err) {
+      showCrmContactErr('Буфер обмена заблокирован (' + (err?.name || 'нет доступа') + '). Вставьте текст в окно ниже.');
+    }
+    if (!txt) txt = prompt('Вставьте имя и/или номер телефона клиента:', '') || '';
+    txt = txt.trim();
+    if (!txt) return;
+    const tels = txt.match(/(?:\+?\d[\d\s().-]{6,}\d)/g) || [];
+    const namePart = txt.replace(/(?:\+?\d[\d\s().-]{6,}\d)/g, ' ').replace(/[,;|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    applyPickedContactFields(namePart, tels);
+    showVoiceToast('✓ Данные подставлены из буфера');
   }
   function syncCrmPhoneFields() {
     const p2Val = document.getElementById('crmPhone2').value.trim(), p3Val = document.getElementById('crmPhone3').value.trim();
@@ -4387,6 +4864,7 @@
   }
   function openCrmModal(id) {
     const c = id ? db.crmClients.find(x => x.id === id) : null;
+    showCrmContactErr('');
     document.getElementById('crmModalTitle').textContent = c ? 'Редактировать клиента' : 'Новый клиент';
     document.getElementById('crmEditId').value = c ? c.id : '';
     document.getElementById('crmName').value = c ? c.name : '';
@@ -5166,28 +5644,130 @@
       if (badgesBox) badgesBox.innerHTML = '';
       return;
     }
+    const sortedBySum = entries
+      .map(([catId, v]) => ({
+        cat: db.expenseCategories.find(c => c.id === catId) || { id: catId, name: 'Другое', icon: 'tag', color: '#999' },
+        sum: Number(v.sum || 0)
+      }))
+      .sort((a, b) => b.sum - a.sum);
+    const interleaved = [];
+    let lo = 0, hi = sortedBySum.length - 1;
+    while (lo <= hi) {
+      interleaved.push(sortedBySum[lo++]);
+      if (lo <= hi) interleaved.push(sortedBySum[hi--]);
+    }
+    const rgbOf = h => (!h || !h.startsWith('#') || h.length < 7) ? [120, 120, 120] : [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const colorDist = (a, b) => {
+      const c1 = rgbOf(a), c2 = rgbOf(b);
+      return Math.hypot(c1[0] - c2[0], c1[1] - c2[1], c1[2] - c2[2]);
+    };
+    const renderPalette = ['#1d7afc', '#00a3bf', '#22a06b', '#ffab00', '#e34935', '#8270db', '#d97008', '#e91e63', '#06b6d4', '#36b37e', '#6554c0', '#0d9488'];
+    const pickedColors = [];
+    interleaved.forEach((row, idx) => {
+      const base = row.cat.color || '#999999';
+      const prevCol = idx > 0 ? pickedColors[idx - 1] : '';
+      const firstCol = idx === interleaved.length - 1 && interleaved.length > 2 ? pickedColors[0] : '';
+      const clashes = c => (prevCol && colorDist(c, prevCol) < 85) || (firstCol && colorDist(c, firstCol) < 85);
+      let chosen = base;
+      if (clashes(chosen)) {
+        chosen = renderPalette.find(c => !clashes(c) && !pickedColors.includes(c)) || renderPalette.find(c => !clashes(c)) || base;
+      }
+      pickedColors.push(chosen);
+      row.cat = { ...row.cat, color: chosen };
+    });
+    const firstPct = interleaved.length && expTotal > 0 ? (interleaved[0].sum / expTotal) * 100 : 0;
+    const startDeg = (180 - (firstPct / 100) * 180 + 360) % 360;
     let accPct = 0;
-    const items = entries.map(([catId, v]) => {
-      const cat = db.expenseCategories.find(c => c.id === catId) || { id: catId, name: 'Другое', icon: 'tag', color: '#999' };
-      const sum = Number(v.sum || 0);
+    const items = interleaved.map(({ cat, sum }) => {
       const pct = expTotal > 0 ? (sum / expTotal) * 100 : 0;
       const start = accPct, end = accPct + pct, mid = start + pct / 2;
       accPct = end;
-      return { cat, sum, pct, start, end, deg: (mid / 100) * 360 };
+      return { cat, sum, pct, start, end, deg: (startDeg + (mid / 100) * 360) % 360 };
     });
     orbitChartState.items = items;
-    const posItems = items.map(it => ({ ...it })).sort((a, b) => a.deg - b.deg);
-    const minGap = Math.min(25, 340 / posItems.length);
-    for (let pass = 0; pass < 3; pass++) {
-      for (let i = 1; i < posItems.length; i++) if (posItems[i].deg - posItems[i - 1].deg < minGap) posItems[i].deg = posItems[i - 1].deg + minGap;
-      const overflow = (posItems[posItems.length - 1].deg + minGap) - (posItems[0].deg + 360);
-      if (overflow > 0) for (let i = 0; i < posItems.length; i++) posItems[i].deg -= overflow / 2;
+    orbitChartState.startDeg = startDeg;
+    const posItems = items.map(it => ({ ...it, dispPct: Math.floor(it.pct), rem: it.pct - Math.floor(it.pct) }));
+    let pctLeft = 100 - posItems.reduce((s, it) => s + it.dispPct, 0);
+    posItems.slice().sort((a, b) => b.rem - a.rem).forEach(it => {
+      if (pctLeft > 0) { it.dispPct += 1; pctLeft -= 1; }
+    });
+    const frameSlots = [
+      { x: 34,  y: 34  }, { x: 126, y: 30  }, { x: 218, y: 30  }, { x: 310, y: 34  },
+      { x: 314, y: 126 }, { x: 314, y: 218 },
+      { x: 310, y: 310 }, { x: 218, y: 314 }, { x: 126, y: 314 }, { x: 34,  y: 310 },
+      { x: 30,  y: 218 }, { x: 30,  y: 126 }
+    ].map(pt => ({
+      ...pt,
+      deg: ((Math.atan2(pt.y - 172, pt.x - 172) * 180 / Math.PI) + 90 + 360) % 360
+    })).sort((a, b) => a.deg - b.deg);
+    const n = posItems.length;
+    const S = frameSlots.length;
+    const angDiff = (a, b) => {
+      const d = Math.abs(a - b) % 360;
+      return d > 180 ? 360 - d : d;
+    };
+    const byAngle = posItems.slice().sort((a, b) => a.deg - b.deg);
+    if (n <= S) {
+      const INF = 1e9;
+      let bestTotal = INF;
+      let bestPicked = Array.from({ length: n }, (_, i) => i);
+      for (let rot = 0; rot < S; rot++) {
+        const ring = Array.from({ length: S }, (_, k) => frameSlots[(rot + k) % S]);
+        const dp = Array.from({ length: n }, () => Array(S).fill(INF));
+        const parent = Array.from({ length: n }, () => Array(S).fill(-1));
+        for (let s = 0; s <= S - n; s++) {
+          dp[0][s] = angDiff(byAngle[0].deg, ring[s].deg);
+        }
+        for (let i = 1; i < n; i++) {
+          for (let s = i; s <= S - (n - i); s++) {
+            const cost = angDiff(byAngle[i].deg, ring[s].deg);
+            for (let p = i - 1; p < s; p++) {
+              if (dp[i - 1][p] + cost < dp[i][s]) {
+                dp[i][s] = dp[i - 1][p] + cost;
+                parent[i][s] = p;
+              }
+            }
+          }
+        }
+        let endS = n - 1;
+        for (let s = n; s < S; s++) if (dp[n - 1][s] < dp[n - 1][endS]) endS = s;
+        if (dp[n - 1][endS] < bestTotal) {
+          bestTotal = dp[n - 1][endS];
+          const chosen = Array(n).fill(0);
+          for (let i = n - 1, cur = endS; i >= 0; i--) {
+            chosen[i] = (rot + cur) % S;
+            cur = parent[i][cur];
+          }
+          bestPicked = chosen;
+        }
+      }
+      byAngle.forEach((it, i) => {
+        it.slotX = frameSlots[bestPicked[i]].x;
+        it.slotY = frameSlots[bestPicked[i]].y;
+      });
+    } else {
+      byAngle.forEach((it, i) => {
+        const sl = frameSlots[Math.floor((i * S) / n)];
+        it.slotX = sl.x;
+        it.slotY = sl.y;
+      });
     }
     if (badgesBox) {
-      badgesBox.innerHTML = posItems.map(({ cat, deg, pct }) => {
-        const rad = (deg - 90) * (Math.PI / 180), x = 172 + 138 * Math.cos(rad), y = 172 + 138 * Math.sin(rad);
-        return `<div class="orbit-badge" data-cat-id="${cat.id}" style="left:${x.toFixed(1)}px; top:${y.toFixed(1)}px;" oncontextmenu="return false;" ontouchstart="startOrbitHold(event, '${cat.id}')" onmousedown="startOrbitHold(event, '${cat.id}')" ontouchend="endOrbitHold('${cat.id}')" ontouchcancel="resetOrbitHold()" onmouseup="endOrbitHold('${cat.id}')" onmouseleave="resetOrbitHold()"><span class="orbit-icon" style="color:${cat.color};">${iconSvg(cat.icon, 31, 1.15)}</span><span class="orbit-pct" style="color:${cat.color};">${Math.round(pct)}%</span></div>`;
+      const linesSvg = posItems.map(({ cat, deg, slotX, slotY }) => {
+        const rad = (deg - 90) * (Math.PI / 180);
+        const ax = 172 + 102 * Math.cos(rad);
+        const ay = 172 + 102 * Math.sin(rad);
+        const vx = slotX - ax, vy = slotY - ay;
+        const len = Math.hypot(vx, vy) || 1;
+        const gap = Math.min(26, len * 0.45);
+        const bx = slotX - (vx / len) * gap;
+        const by = slotY - (vy / len) * gap;
+        return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${cat.color}" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>`;
       }).join('');
+      const badgesHtml = posItems.map(({ cat, slotX, slotY, dispPct }) =>
+        `<div class="orbit-badge" data-cat-id="${cat.id}" style="left:${slotX.toFixed(1)}px; top:${slotY.toFixed(1)}px;" oncontextmenu="return false;" ontouchstart="startOrbitHold(event, '${cat.id}')" onmousedown="startOrbitHold(event, '${cat.id}')" ontouchend="endOrbitHold('${cat.id}')" ontouchcancel="resetOrbitHold()" onmouseup="endOrbitHold('${cat.id}')" onmouseleave="resetOrbitHold()"><span class="orbit-icon" style="color:${cat.color};">${iconSvg(cat.icon, 28, 1.35)}</span><span class="orbit-pct" style="color:${cat.color}; font-size:13px;">${dispPct}%</span></div>`
+      ).join('');
+      badgesBox.innerHTML = `<svg width="344" height="344" viewBox="0 0 344 344" style="position:absolute; inset:0; pointer-events:none; z-index:1;">${linesSvg}</svg>` + badgesHtml;
     }
     applyDonutGradient(null);
   }
@@ -5198,7 +5778,8 @@
       const col = (!activeCatId || it.cat.id === activeCatId) ? it.cat.color : (it.cat.color + '38');
       return `${col} ${it.start.toFixed(1)}% ${it.end.toFixed(1)}%`;
     });
-    donut.style.background = `conic-gradient(${stops.join(', ')})`;
+    donut.style.background = `conic-gradient(from ${(orbitChartState.startDeg || 0).toFixed(1)}deg, ${stops.join(', ')})`;
+
   }
   function startOrbitHold(e, catId) {
     clearTimeout(orbitChartState.holdTimer);
